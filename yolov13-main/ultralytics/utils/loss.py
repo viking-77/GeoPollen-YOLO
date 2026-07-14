@@ -164,6 +164,11 @@ class v8DetectionLoss:
 
         m = model.model[-1]  # Detect() module
         self.bce = nn.BCEWithLogitsLoss(reduction="none")
+        hierarchy = model.yaml.get("fertility_hierarchy", {})
+        hierarchy = hierarchy if isinstance(hierarchy, dict) else {}
+        self.hierarchy_gain = float(hierarchy.get("gain", 0.0))
+        self.hierarchy_fertile_class = int(hierarchy.get("fertile_class", 0))
+        self.hierarchy_sterile_classes = tuple(int(index) for index in hierarchy.get("sterile_classes", [1, 2, 3]))
         self.hyp = h
         self.stride = m.stride  # model strides
         self.nc = m.nc  # number of classes
@@ -176,6 +181,23 @@ class v8DetectionLoss:
         self.assigner = TaskAlignedAssigner(topk=tal_topk, num_classes=self.nc, alpha=0.5, beta=6.0)
         self.bbox_loss = BboxLoss(m.reg_max).to(device)
         self.proj = torch.arange(m.reg_max, dtype=torch.float, device=device)
+
+        if self.hierarchy_gain:
+            hierarchy_classes = {self.hierarchy_fertile_class, *self.hierarchy_sterile_classes}
+            if self.nc != 4 or hierarchy_classes != set(range(self.nc)):
+                raise ValueError(
+                    "fertility_hierarchy requires exactly four classes partitioned into one fertile and three sterile classes"
+                )
+
+    def hierarchy_classification_loss(self, pred_scores, target_scores, target_scores_sum):
+        """Compute fertile-versus-sterile auxiliary BCE while retaining four-class outputs."""
+        fertile_logits = pred_scores[..., self.hierarchy_fertile_class]
+        sterile_logits = torch.logsumexp(pred_scores[..., self.hierarchy_sterile_classes], dim=-1)
+        group_logits = torch.stack((fertile_logits, sterile_logits), dim=-1)
+        fertile_targets = target_scores[..., self.hierarchy_fertile_class]
+        sterile_targets = target_scores[..., self.hierarchy_sterile_classes].amax(dim=-1)
+        group_targets = torch.stack((fertile_targets, sterile_targets), dim=-1).to(pred_scores.dtype)
+        return self.bce(group_logits, group_targets).sum() / target_scores_sum
 
     def preprocess(self, targets, batch_size, scale_tensor):
         """Preprocesses the target counts and matches with the input batch size to output a tensor."""
@@ -245,6 +267,10 @@ class v8DetectionLoss:
         # Cls loss
         # loss[1] = self.varifocal_loss(pred_scores, target_scores, target_labels) / target_scores_sum  # VFL way
         loss[1] = self.bce(pred_scores, target_scores.to(dtype)).sum() / target_scores_sum  # BCE
+        if self.hierarchy_gain:
+            loss[1] += self.hierarchy_gain * self.hierarchy_classification_loss(
+                pred_scores, target_scores, target_scores_sum
+            )
 
         # Bbox loss
         if fg_mask.sum():
