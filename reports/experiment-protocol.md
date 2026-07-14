@@ -45,3 +45,7 @@ No single metric is allowed to hide a severe class-specific failure. In particul
 - Use class-agnostic NMS at IoU 0.7 for application counting so one physical pollen grain cannot be retained under multiple four-class labels; retain standard class-aware validation for detector mAP comparability.
 - On the independent set, report detector metrics, count MAE/RMSE/NMAE/R², fertility-rate MAE, Bland–Altman bias and 95% limits of agreement.
 - For three human observers, report per-image CV and ICC(2,1); compare every observer, ImageJ and the model pairwise, and compare ImageJ/model against the three-observer consensus.
+
+## Iterative follow-up after the pre-specified ablations
+
+The 800-pixel P2/P3/P4 model did not improve application accuracy and still required slightly more FLOPs than baseline@960. This result motivated a separately labelled follow-up: remove the P5 large-object detection branch while retaining only the native P3/P4 branches and HyperACE deep-semantic fusion. Evaluate both scale pruning alone and scale pruning plus the already defined hierarchy loss. These experiments are reported as iterative follow-ups rather than retroactively described as pre-specified ablations.
