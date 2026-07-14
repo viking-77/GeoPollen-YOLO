@@ -41,6 +41,7 @@ No single metric is allowed to hide a severe class-specific failure. In particul
 
 - After selecting the architecture from seed 42, run baseline and selected model with seeds 42, 3407 and 20260714.
 - Report every seed and mean ± sample standard deviation. Do not compare the weakest baseline run with the strongest proposed run.
+- Group-level scientific claims always use all three runs. For the single deployment package only, select among the three final-model seeds by the lowest validation fertility-rate MAE, using binary macro-F1 as the tie-breaker; never use the independent set for this choice.
 - Select the confidence threshold on validation data and freeze it before independent testing.
 - Use class-agnostic NMS at IoU 0.7 for application counting so one physical pollen grain cannot be retained under multiple four-class labels; retain standard class-aware validation for detector mAP comparability.
 - On the independent set, report detector metrics, count MAE/RMSE/NMAE/R², fertility-rate MAE, Bland–Altman bias and 95% limits of agreement.
