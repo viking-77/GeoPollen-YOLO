@@ -21,6 +21,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--image", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     return parser.parse_args()
 
 
@@ -83,7 +84,12 @@ def main() -> None:
             "annotation_count": len(annotations.get_json()),
             "speed_ms": payload.get("speed_ms", {}),
         }
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        text = json.dumps(summary, ensure_ascii=False, indent=2)
+        if args.output is not None:
+            output = resolve(args.output)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(text + "\n", encoding="utf-8")
+        print(text)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,30 @@
+{
+  "selection_scope": "followup-p3p4-remap-hier-fold0",
+  "rule": [
+    "lowest validation fertility-rate MAE in percentage points",
+    "highest validation binary macro-F1 as tie-breaker",
+    "lowest numeric seed as deterministic final tie-breaker"
+  ],
+  "independent_data_used_for_selection": false,
+  "expected_runs": 3,
+  "selected_experiment": "followup-p3p4-remap-hier-fold0-seed42",
+  "selected_confidence": 0.45,
+  "candidates_in_rank_order": [
+    {
+      "experiment": "followup-p3p4-remap-hier-fold0-seed42",
+      "fertility_rate_mae_pp": 2.1395554414485405,
+      "binary_macro_f1": 0.9320609964273061
+    },
+    {
+      "experiment": "followup-p3p4-remap-hier-fold0-seed3407",
+      "fertility_rate_mae_pp": 2.1797865519489754,
+      "binary_macro_f1": 0.9322222873262072
+    },
+    {
+      "experiment": "followup-p3p4-remap-hier-fold0-seed20260714",
+      "fertility_rate_mae_pp": 2.328549381363661,
+      "binary_macro_f1": 0.931891757835001
+    }
+  ],
+  "manifest": "/home/a100/mystudy/enyolov13/artifacts/models/current.json"
+}

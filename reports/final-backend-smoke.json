@@ -1,0 +1,33 @@
+{
+  "health": {
+    "classes": [
+      "fertile",
+      "typical",
+      "stain",
+      "circle"
+    ],
+    "model": {
+      "agnostic_nms": true,
+      "confidence": 0.45,
+      "imgsz": 960,
+      "max_det": 1000
+    },
+    "status": "ok"
+  },
+  "image": "1.jpg",
+  "counts": {
+    "circle_count": 0,
+    "fertile_count": 149,
+    "fertile_rate": 90.303,
+    "stain_count": 4,
+    "sterile_total": 16,
+    "total_count": 165,
+    "typical_count": 12
+  },
+  "annotation_count": 165,
+  "speed_ms": {
+    "inference": 94.87366676330566,
+    "postprocess": 60.52088737487793,
+    "preprocess": 3.0930042266845703
+  }
+}

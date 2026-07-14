@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "experiment": "followup-p3p4-remap-hier-fold0-seed42",
+  "weights": "followup-p3p4-remap-hier-fold0-seed42.pt",
+  "weights_sha256": "ba03d59debcdce3507b15a0446b97ec12c0aa9318ac01c439ae90cb2fe401b78",
+  "imgsz": 960,
+  "confidence": 0.45,
+  "iou": 0.7,
+  "agnostic_nms": true,
+  "max_det": 1000,
+  "device": "0",
+  "half": true,
+  "class_names": [
+    "fertile",
+    "typical",
+    "stain",
+    "circle"
+  ],
+  "validation": {
+    "map50": 0.8993528667042465,
+    "map50_95": 0.5981658024310235,
+    "binary_macro_f1": 0.9320609964273061,
+    "fertility_rate_mae_pp": 2.1395554414485405,
+    "parameters": 1743966,
+    "gflops_at_imgsz": 12.694579200000002
+  }
+}
