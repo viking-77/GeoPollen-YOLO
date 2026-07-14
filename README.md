@@ -98,6 +98,19 @@ python scripts/analyze_method_agreement.py \
   --output reports/agreement-independent
 ```
 
+Place the untouched independent images and YOLO labels in
+`single_dataset/images/` and `single_dataset/labels/`. After packaging the selected model,
+run the blind evaluation from its frozen manifest:
+
+```bash
+python scripts/evaluate_independent.py \
+  --manifest artifacts/models/current.json \
+  --data configs/data/pollen-independent.yaml
+```
+
+This command verifies the packaged weight hash and uses the validation-frozen confidence,
+resolution and NMS settings. It never searches a threshold on the independent set.
+
 ## Deployment benchmark
 
 Run FP32 and FP16 separately on the RTX 3070 Laptop GPU. This reports both model-only and

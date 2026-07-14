@@ -1,0 +1,10 @@
+path: /home/a100/mystudy/enyolov13/single_dataset
+# Both keys are required by the detector framework. This dataset must only be
+# used for final evaluation; never pass this file to a training command.
+train: images
+val: images
+names:
+  0: fertile
+  1: typical
+  2: stain
+  3: circle
