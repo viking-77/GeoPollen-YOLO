@@ -28,6 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="0")
     parser.add_argument("--conf", type=float, required=True)
     parser.add_argument("--iou", type=float, default=0.7)
+    parser.add_argument("--agnostic-nms", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--max-det", type=int, default=1000)
     parser.add_argument("--warmup", type=int, default=50)
     parser.add_argument("--runs", type=int, default=200)
@@ -111,6 +112,7 @@ def main() -> None:
         imgsz=args.imgsz,
         conf=args.conf,
         iou=args.iou,
+        agnostic_nms=args.agnostic_nms,
         max_det=args.max_det,
         device=args.device,
         half=half,
@@ -132,6 +134,7 @@ def main() -> None:
             imgsz=args.imgsz,
             conf=args.conf,
             iou=args.iou,
+            agnostic_nms=args.agnostic_nms,
             max_det=args.max_det,
             device=args.device,
             half=half,
@@ -168,6 +171,7 @@ def main() -> None:
         "precision": args.precision,
         "confidence": args.conf,
         "iou": args.iou,
+        "agnostic_nms": args.agnostic_nms,
         "max_det": args.max_det,
         "warmup": args.warmup,
         "runs_per_trial": args.runs,

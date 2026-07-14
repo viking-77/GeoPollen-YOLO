@@ -20,6 +20,7 @@ class DetectorSettings:
     imgsz: int
     confidence: float
     iou: float = 0.7
+    agnostic_nms: bool = True
     max_det: int = 1000
     device: str = "0"
     half: bool = True
@@ -36,6 +37,7 @@ class DetectorSettings:
             imgsz=int(data["imgsz"]),
             confidence=float(data["confidence"]),
             iou=float(data.get("iou", 0.7)),
+            agnostic_nms=bool(data.get("agnostic_nms", True)),
             max_det=int(data.get("max_det", 1000)),
             device=str(data.get("device", "0")),
             half=bool(data.get("half", True)),
@@ -133,6 +135,7 @@ class PollenDetector:
                 imgsz=self.settings.imgsz,
                 conf=self.settings.confidence,
                 iou=self.settings.iou,
+                agnostic_nms=self.settings.agnostic_nms,
                 max_det=self.settings.max_det,
                 device=self.settings.device,
                 half=self.settings.half,

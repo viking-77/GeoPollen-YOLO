@@ -55,6 +55,7 @@ def main() -> None:
         "imgsz": int(detection["imgsz"]),
         "confidence": float(application["threshold"]),
         "iou": float(application.get("nms_iou", 0.7)),
+        "agnostic_nms": bool(application.get("agnostic_nms", True)),
         "max_det": int(application.get("max_det", 1000)),
         "device": args.device,
         "half": args.half,

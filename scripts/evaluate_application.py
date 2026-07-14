@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--imgsz", type=int, default=960)
     parser.add_argument("--threshold", default="auto", help="A float or 'auto'.")
     parser.add_argument("--iou", type=float, default=0.7, help="NMS IoU threshold.")
+    parser.add_argument("--agnostic-nms", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--match-iou", type=float, default=0.5)
     parser.add_argument("--max-det", type=int, default=1000)
     parser.add_argument("--device", default="0")
@@ -207,6 +208,7 @@ def main() -> None:
         imgsz=args.imgsz,
         conf=0.001,
         iou=args.iou,
+        agnostic_nms=args.agnostic_nms,
         max_det=args.max_det,
         device=args.device,
         batch=1,
@@ -257,6 +259,7 @@ def main() -> None:
     summary["split"] = args.split
     summary["imgsz"] = args.imgsz
     summary["nms_iou"] = args.iou
+    summary["agnostic_nms"] = args.agnostic_nms
     summary["match_iou"] = args.match_iou
     summary["max_det"] = args.max_det
     write_outputs(resolve_from_project(args.output), summary, sweep)

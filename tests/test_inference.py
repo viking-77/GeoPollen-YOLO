@@ -63,6 +63,7 @@ class InferenceTests(unittest.TestCase):
         self.assertEqual(prediction.counts.sterile, 3)
         self.assertEqual(model.calls[0]["max_det"], 1000)
         self.assertEqual(model.calls[0]["conf"], 0.47)
+        self.assertTrue(model.calls[0]["agnostic_nms"])
 
 
 if __name__ == "__main__":
