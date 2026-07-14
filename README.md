@@ -8,6 +8,11 @@ four outputs. The selected model keeps the YOLOv13 HyperACE backbone, removes th
 detection branch, retains P3/P4 detection, remaps compatible pretrained head tensors, and adds a
 fertile-versus-sterile hierarchy loss during training.
 
+The current packaged release is `followup-p3p4-remap-hier-fold0-seed42` at 960 pixels with a
+validation-frozen confidence threshold of 0.45. The three-seed paired comparison is in
+`reports/final-comparison.md`, the deployment choice audit is in
+`reports/deployment-selection.json`, and `artifacts/models/current.json` is the backend manifest.
+
 ## Environment
 
 The isolated environment is stored inside the project:
