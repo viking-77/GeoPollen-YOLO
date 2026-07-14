@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import statistics
+import subprocess
 import time
 from pathlib import Path
 from typing import Callable
@@ -89,6 +90,29 @@ def time_wall(call: Callable[[], object], runs: int) -> list[float]:
     return samples
 
 
+def query_nvidia_smi(device_index: int) -> dict[str, str]:
+    """Capture deployment-GPU metadata without making the benchmark depend on NVML."""
+    fields = "name,driver_version,memory.total,power.limit"
+    for executable in ("nvidia-smi", "/usr/lib/wsl/lib/nvidia-smi"):
+        try:
+            output = subprocess.check_output(
+                [
+                    executable,
+                    f"--id={device_index}",
+                    f"--query-gpu={fields}",
+                    "--format=csv,noheader,nounits",
+                ],
+                text=True,
+                timeout=10,
+            ).strip()
+            values = [value.strip() for value in output.split(",")]
+            if len(values) == 4:
+                return dict(zip(("gpu", "driver", "memory_mib", "power_limit_w"), values, strict=True))
+        except (FileNotFoundError, subprocess.SubprocessError):
+            continue
+    return {}
+
+
 def main() -> None:
     args = parse_args()
     if not torch.cuda.is_available():
@@ -97,6 +121,7 @@ def main() -> None:
         raise SystemExit("FP16 benchmarking requires CUDA")
     os.environ.setdefault("YOLO_CONFIG_DIR", str(PROJECT_ROOT / ".config" / "ultralytics"))
     os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
+    torch.backends.cudnn.benchmark = True
 
     from ultralytics import YOLO
 
@@ -191,12 +216,16 @@ def main() -> None:
         "hardware": {
             "gpu": torch.cuda.get_device_name(device_index),
             "cuda_capability": list(torch.cuda.get_device_capability(device_index)),
+            "total_memory_mib": round(torch.cuda.get_device_properties(device_index).total_memory / 2**20),
+            "nvidia_smi": query_nvidia_smi(device_index),
         },
         "software": {
             "python": platform.python_version(),
             "platform": platform.platform(),
             "torch": torch.__version__,
             "cuda_runtime": torch.version.cuda,
+            "cudnn": torch.backends.cudnn.version(),
+            "cudnn_benchmark": torch.backends.cudnn.benchmark,
         },
     }
     output = resolve(args.output)
