@@ -3,11 +3,13 @@
 .config/
 .staging/
 artifacts/pretrained/*.pt
+artifacts/models/*.pt
 /yolov13n.pt
 dataset/images/
 dataset/labels/
 dataset/*.cache
 dataset/**/*.cache
+single_dataset/
 runs/
 src/
 **/__pycache__/
