@@ -189,10 +189,18 @@ class v8DetectionLoss:
                     "fertility_hierarchy requires exactly four classes partitioned into one fertile and three sterile classes"
                 )
 
+    @staticmethod
+    def logical_or_logits(logits):
+        """Return the stable logit of the union of independent sigmoid events."""
+        logits = logits.float()
+        log_p_none = F.logsigmoid(-logits).sum(dim=-1)
+        log_p_any = torch.log((-torch.expm1(log_p_none)).clamp_min(torch.finfo(logits.dtype).tiny))
+        return log_p_any - log_p_none
+
     def hierarchy_classification_loss(self, pred_scores, target_scores, target_scores_sum):
         """Compute fertile-versus-sterile auxiliary BCE while retaining four-class outputs."""
         fertile_logits = pred_scores[..., self.hierarchy_fertile_class]
-        sterile_logits = torch.logsumexp(pred_scores[..., self.hierarchy_sterile_classes], dim=-1)
+        sterile_logits = self.logical_or_logits(pred_scores[..., self.hierarchy_sterile_classes])
         group_logits = torch.stack((fertile_logits, sterile_logits), dim=-1)
         fertile_targets = target_scores[..., self.hierarchy_fertile_class]
         sterile_targets = target_scores[..., self.hierarchy_sterile_classes].amax(dim=-1)

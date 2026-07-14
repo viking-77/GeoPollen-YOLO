@@ -6,6 +6,11 @@ from ultralytics.utils.loss import v8DetectionLoss
 
 
 class HierarchyLossTest(unittest.TestCase):
+    def test_sterile_logit_is_probability_of_logical_or(self) -> None:
+        logits = torch.zeros(1, 3)
+        probability = v8DetectionLoss.logical_or_logits(logits).sigmoid()
+        self.assertAlmostEqual(float(probability), 0.875, places=6)
+
     def test_correct_fertility_groups_have_lower_loss(self) -> None:
         criterion = object.__new__(v8DetectionLoss)
         criterion.bce = torch.nn.BCEWithLogitsLoss(reduction="none")
