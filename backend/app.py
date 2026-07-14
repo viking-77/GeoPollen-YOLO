@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import shutil
+import sys
 import threading
 import time
 import uuid
@@ -20,10 +21,13 @@ from flask import Flask, Response, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from PIL import Image
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from pollen_yolo.inference import CLASS_NAMES, PollenCounts, PollenDetector
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ALLOWED_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 
 

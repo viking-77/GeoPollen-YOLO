@@ -1,4 +1,6 @@
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -56,6 +58,19 @@ class BackendTests(unittest.TestCase):
     def test_health_exposes_dense_detection_limit(self) -> None:
         payload = self.client.get("/health").get_json()
         self.assertEqual(payload["model"]["max_det"], 1000)
+
+    def test_backend_script_imports_outside_project_directory(self) -> None:
+        script = Path(__file__).resolve().parents[1] / "backend" / "app.py"
+        code = f"import runpy; runpy.run_path({str(script)!r}, run_name='backend_smoke')"
+        completed = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=self.directory.name,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
 
 if __name__ == "__main__":
