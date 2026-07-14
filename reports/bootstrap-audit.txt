@@ -1,0 +1,71 @@
+=== MODEL CONFIGS ===
+yolov13-main/ultralytics/cfg/models/11/yolo11-cls-resnet18.yaml
+yolov13-main/ultralytics/cfg/models/11/yolo11-cls.yaml
+yolov13-main/ultralytics/cfg/models/11/yolo11-obb.yaml
+yolov13-main/ultralytics/cfg/models/11/yolo11-pose.yaml
+yolov13-main/ultralytics/cfg/models/11/yolo11-seg.yaml
+yolov13-main/ultralytics/cfg/models/11/yolo11.yaml
+yolov13-main/ultralytics/cfg/models/rt-detr/rtdetr-l.yaml
+yolov13-main/ultralytics/cfg/models/rt-detr/rtdetr-resnet101.yaml
+yolov13-main/ultralytics/cfg/models/rt-detr/rtdetr-resnet50.yaml
+yolov13-main/ultralytics/cfg/models/rt-detr/rtdetr-x.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10b.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10l.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10m.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10n.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10s.yaml
+yolov13-main/ultralytics/cfg/models/v10/yolov10x.yaml
+yolov13-main/ultralytics/cfg/models/v12/yolov12.yaml
+yolov13-main/ultralytics/cfg/models/v13/yolov13.yaml
+yolov13-main/ultralytics/cfg/models/v3/yolov3-spp.yaml
+yolov13-main/ultralytics/cfg/models/v3/yolov3-tiny.yaml
+yolov13-main/ultralytics/cfg/models/v3/yolov3.yaml
+yolov13-main/ultralytics/cfg/models/v5/yolov5-p6.yaml
+yolov13-main/ultralytics/cfg/models/v5/yolov5.yaml
+yolov13-main/ultralytics/cfg/models/v6/yolov6.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-cls-resnet101.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-cls-resnet50.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-cls.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-ghost-p2.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-ghost-p6.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-ghost.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-obb.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-p2.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-p6.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-pose-p6.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-pose.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-rtdetr.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-seg-p6.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-seg.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-world.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8-worldv2.yaml
+yolov13-main/ultralytics/cfg/models/v8/yolov8.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9c-seg.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9c.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9e-seg.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9e.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9m.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9s.yaml
+yolov13-main/ultralytics/cfg/models/v9/yolov9t.yaml
+=== WEIGHTS AND WHEELS ===
+./.conda/envs/enyolov13/lib/python3.11/ensurepip/_bundled/pip-24.0-py3-none-any.whl 2110226_bytes
+./.conda/envs/enyolov13/lib/python3.11/ensurepip/_bundled/setuptools-65.5.0-py3-none-any.whl 1232695_bytes
+./.conda/envs/enyolov13/lib/python3.11/site-packages/__editable__.ultralytics-8.3.63.pth 95_bytes
+./.conda/envs/enyolov13/lib/python3.11/site-packages/coloredlogs.pth 147_bytes
+./.conda/envs/enyolov13/lib/python3.11/site-packages/distutils-precedence.pth 151_bytes
+=== SOURCE TREE HASH ===
+67fc6f990dcd0355a850b4f0df795d2bad7f25f62d229d2d1c8e3f59371e1fb4  -
+=== OLD ENVIRONMENT ===
+FlashAttention is not available on this device. Using scaled_dot_product_attention instead.
+3.11.13 (main, Jun  5 2025, 13:12:00) [GCC 11.2.0]
+torch 2.2.2+cu121 cuda 12.1 available True
+torchvision 0.17.2+cu121
+ultralytics 8.3.63 /home/a100/mystudy/yolov13/yolov13/ultralytics/__init__.py
+Name: timm
+Version: 1.0.14
+Name: albumentations
+Version: 2.0.4
+Name: flash-attn
+Version: 2.7.3
+=== NEW ENVIRONMENT ===
+3.11.13 (main, Jun  5 2025, 13:12:00) [GCC 11.2.0]

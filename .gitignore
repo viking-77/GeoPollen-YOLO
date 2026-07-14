@@ -1,0 +1,17 @@
+.conda/
+.cache/
+.config/
+.staging/
+artifacts/pretrained/*.pt
+/yolov13n.pt
+dataset/images/
+dataset/labels/
+dataset/*.cache
+dataset/**/*.cache
+runs/
+src/
+**/__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+reports/*.log

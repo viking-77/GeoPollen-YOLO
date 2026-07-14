@@ -1,0 +1,105 @@
+{
+  "dataset": "/home/a100/mystudy/enyolov13/dataset",
+  "class_names": [
+    "fertile",
+    "typical",
+    "stain",
+    "circle"
+  ],
+  "image_count": 100,
+  "label_file_count": 100,
+  "missing_label_files": [],
+  "orphan_label_files": [],
+  "errors": [],
+  "warnings": [],
+  "total_instances": 17804,
+  "class_counts": {
+    "fertile": 7601,
+    "typical": 6571,
+    "stain": 3093,
+    "circle": 539
+  },
+  "image_sizes": {
+    "1280x960": 81,
+    "5480x3648": 19
+  },
+  "instances_per_image": {
+    "count": 100,
+    "min": 39.0,
+    "median": 162.0,
+    "mean": 178.04,
+    "max": 407.0
+  },
+  "bbox_width_pixels": {
+    "count": 17804,
+    "min": 12.0,
+    "median": 35.00032,
+    "mean": 55.76624731521018,
+    "max": 193.00012
+  },
+  "bbox_height_pixels": {
+    "count": 17804,
+    "min": 10.99968,
+    "median": 34.000319999999995,
+    "mean": 53.733313229386795,
+    "max": 173.998656
+  },
+  "bbox_area_fraction": {
+    "count": 17804,
+    "min": 0.00016177500799999998,
+    "median": 0.00075684375,
+    "mean": 0.0007886825759457891,
+    "max": 0.0025976562499999997
+  },
+  "resized_bbox_pixels": {
+    "640": {
+      "width": {
+        "count": 17804,
+        "min": 6.0,
+        "median": 15.500160000000001,
+        "mean": 15.461094765221217,
+        "max": 30.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 5.49984,
+        "median": 15.0,
+        "mean": 14.909351445248893,
+        "max": 28.5
+      }
+    },
+    "960": {
+      "width": {
+        "count": 17804,
+        "min": 9.0,
+        "median": 23.25024,
+        "mean": 23.19164214783198,
+        "max": 45.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 8.24976,
+        "median": 22.5,
+        "mean": 22.364027167873438,
+        "max": 42.75
+      }
+    },
+    "1280": {
+      "width": {
+        "count": 17804,
+        "min": 12.0,
+        "median": 31.000320000000002,
+        "mean": 30.922189530442434,
+        "max": 60.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 10.99968,
+        "median": 30.0,
+        "mean": 29.818702890497786,
+        "max": 57.0
+      }
+    }
+  },
+  "exact_duplicate_image_groups": []
+}

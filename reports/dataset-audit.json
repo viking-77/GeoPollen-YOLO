@@ -1,0 +1,707 @@
+{
+  "dataset": "/home/a100/mystudy/enyolov13/dataset",
+  "class_names": [
+    "fertile",
+    "typical",
+    "stain",
+    "circle"
+  ],
+  "image_count": 100,
+  "label_file_count": 100,
+  "missing_label_files": [],
+  "orphan_label_files": [],
+  "errors": [],
+  "warnings": [],
+  "total_instances": 17804,
+  "class_counts": {
+    "fertile": 7601,
+    "typical": 6571,
+    "stain": 3093,
+    "circle": 539
+  },
+  "image_sizes": {
+    "1280x960": 81,
+    "5480x3648": 19
+  },
+  "instances_per_image": {
+    "count": 100,
+    "min": 39.0,
+    "median": 162.0,
+    "mean": 178.04,
+    "max": 407.0
+  },
+  "bbox_width_pixels": {
+    "count": 17804,
+    "min": 12.0,
+    "median": 35.00032,
+    "mean": 55.76624731521018,
+    "max": 193.00012
+  },
+  "bbox_height_pixels": {
+    "count": 17804,
+    "min": 10.99968,
+    "median": 34.000319999999995,
+    "mean": 53.733313229386795,
+    "max": 173.998656
+  },
+  "bbox_area_fraction": {
+    "count": 17804,
+    "min": 0.00016177500799999998,
+    "median": 0.00075684375,
+    "mean": 0.0007886825759457891,
+    "max": 0.0025976562499999997
+  },
+  "resized_bbox_pixels": {
+    "640": {
+      "width": {
+        "count": 17804,
+        "min": 6.0,
+        "median": 15.500160000000001,
+        "mean": 15.461094765221217,
+        "max": 30.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 5.49984,
+        "median": 15.0,
+        "mean": 14.909351445248893,
+        "max": 28.5
+      }
+    },
+    "960": {
+      "width": {
+        "count": 17804,
+        "min": 9.0,
+        "median": 23.25024,
+        "mean": 23.19164214783198,
+        "max": 45.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 8.24976,
+        "median": 22.5,
+        "mean": 22.364027167873438,
+        "max": 42.75
+      }
+    },
+    "1280": {
+      "width": {
+        "count": 17804,
+        "min": 12.0,
+        "median": 31.000320000000002,
+        "mean": 30.922189530442434,
+        "max": 60.0
+      },
+      "height": {
+        "count": 17804,
+        "min": 10.99968,
+        "median": 30.0,
+        "mean": 29.818702890497786,
+        "max": 57.0
+      }
+    }
+  },
+  "exact_duplicate_image_groups": [],
+  "per_image_counts": {
+    "1.jpg": {
+      "fertile": 140,
+      "typical": 12,
+      "stain": 4,
+      "circle": 0
+    },
+    "10.jpg": {
+      "fertile": 67,
+      "typical": 6,
+      "stain": 0,
+      "circle": 0
+    },
+    "100.jpg": {
+      "fertile": 0,
+      "typical": 10,
+      "stain": 88,
+      "circle": 1
+    },
+    "11.jpg": {
+      "fertile": 72,
+      "typical": 86,
+      "stain": 30,
+      "circle": 15
+    },
+    "12.jpg": {
+      "fertile": 117,
+      "typical": 75,
+      "stain": 106,
+      "circle": 7
+    },
+    "13.jpg": {
+      "fertile": 93,
+      "typical": 44,
+      "stain": 137,
+      "circle": 31
+    },
+    "14.jpg": {
+      "fertile": 49,
+      "typical": 49,
+      "stain": 222,
+      "circle": 41
+    },
+    "15.jpg": {
+      "fertile": 0,
+      "typical": 331,
+      "stain": 0,
+      "circle": 6
+    },
+    "16.jpg": {
+      "fertile": 0,
+      "typical": 203,
+      "stain": 1,
+      "circle": 8
+    },
+    "17.jpg": {
+      "fertile": 0,
+      "typical": 173,
+      "stain": 0,
+      "circle": 1
+    },
+    "18.jpg": {
+      "fertile": 0,
+      "typical": 233,
+      "stain": 0,
+      "circle": 4
+    },
+    "19.jpg": {
+      "fertile": 37,
+      "typical": 14,
+      "stain": 16,
+      "circle": 1
+    },
+    "2.jpg": {
+      "fertile": 131,
+      "typical": 13,
+      "stain": 11,
+      "circle": 2
+    },
+    "20.jpg": {
+      "fertile": 22,
+      "typical": 73,
+      "stain": 96,
+      "circle": 8
+    },
+    "21.jpg": {
+      "fertile": 99,
+      "typical": 10,
+      "stain": 3,
+      "circle": 8
+    },
+    "22.jpg": {
+      "fertile": 191,
+      "typical": 15,
+      "stain": 7,
+      "circle": 6
+    },
+    "23.jpg": {
+      "fertile": 1,
+      "typical": 38,
+      "stain": 60,
+      "circle": 4
+    },
+    "24.jpg": {
+      "fertile": 92,
+      "typical": 9,
+      "stain": 25,
+      "circle": 0
+    },
+    "25.jpg": {
+      "fertile": 0,
+      "typical": 267,
+      "stain": 1,
+      "circle": 10
+    },
+    "26.jpg": {
+      "fertile": 30,
+      "typical": 32,
+      "stain": 111,
+      "circle": 6
+    },
+    "27.jpg": {
+      "fertile": 76,
+      "typical": 48,
+      "stain": 120,
+      "circle": 5
+    },
+    "28.jpg": {
+      "fertile": 0,
+      "typical": 205,
+      "stain": 0,
+      "circle": 11
+    },
+    "29.jpg": {
+      "fertile": 0,
+      "typical": 191,
+      "stain": 0,
+      "circle": 5
+    },
+    "3.jpg": {
+      "fertile": 127,
+      "typical": 23,
+      "stain": 10,
+      "circle": 0
+    },
+    "30.jpg": {
+      "fertile": 62,
+      "typical": 29,
+      "stain": 46,
+      "circle": 2
+    },
+    "31.jpg": {
+      "fertile": 250,
+      "typical": 37,
+      "stain": 10,
+      "circle": 10
+    },
+    "32.jpg": {
+      "fertile": 62,
+      "typical": 7,
+      "stain": 1,
+      "circle": 0
+    },
+    "33.jpg": {
+      "fertile": 33,
+      "typical": 24,
+      "stain": 14,
+      "circle": 3
+    },
+    "34.jpg": {
+      "fertile": 53,
+      "typical": 16,
+      "stain": 8,
+      "circle": 3
+    },
+    "35.jpg": {
+      "fertile": 39,
+      "typical": 98,
+      "stain": 10,
+      "circle": 26
+    },
+    "36.jpg": {
+      "fertile": 128,
+      "typical": 22,
+      "stain": 3,
+      "circle": 7
+    },
+    "37.jpg": {
+      "fertile": 127,
+      "typical": 25,
+      "stain": 3,
+      "circle": 6
+    },
+    "38.jpg": {
+      "fertile": 114,
+      "typical": 29,
+      "stain": 5,
+      "circle": 0
+    },
+    "39.jpg": {
+      "fertile": 137,
+      "typical": 10,
+      "stain": 2,
+      "circle": 0
+    },
+    "4.jpg": {
+      "fertile": 314,
+      "typical": 26,
+      "stain": 16,
+      "circle": 12
+    },
+    "40.jpg": {
+      "fertile": 3,
+      "typical": 9,
+      "stain": 94,
+      "circle": 2
+    },
+    "41.jpg": {
+      "fertile": 223,
+      "typical": 10,
+      "stain": 22,
+      "circle": 2
+    },
+    "42.jpg": {
+      "fertile": 318,
+      "typical": 13,
+      "stain": 1,
+      "circle": 8
+    },
+    "43.jpg": {
+      "fertile": 201,
+      "typical": 0,
+      "stain": 44,
+      "circle": 0
+    },
+    "44.jpg": {
+      "fertile": 191,
+      "typical": 0,
+      "stain": 48,
+      "circle": 0
+    },
+    "45.jpg": {
+      "fertile": 111,
+      "typical": 113,
+      "stain": 36,
+      "circle": 0
+    },
+    "46.jpg": {
+      "fertile": 164,
+      "typical": 155,
+      "stain": 62,
+      "circle": 0
+    },
+    "47.jpg": {
+      "fertile": 146,
+      "typical": 94,
+      "stain": 44,
+      "circle": 0
+    },
+    "48.jpg": {
+      "fertile": 137,
+      "typical": 65,
+      "stain": 32,
+      "circle": 11
+    },
+    "49.jpg": {
+      "fertile": 246,
+      "typical": 77,
+      "stain": 57,
+      "circle": 18
+    },
+    "5.jpg": {
+      "fertile": 25,
+      "typical": 0,
+      "stain": 8,
+      "circle": 6
+    },
+    "50.jpg": {
+      "fertile": 316,
+      "typical": 9,
+      "stain": 2,
+      "circle": 10
+    },
+    "51.jpg": {
+      "fertile": 0,
+      "typical": 12,
+      "stain": 43,
+      "circle": 3
+    },
+    "52.jpg": {
+      "fertile": 73,
+      "typical": 13,
+      "stain": 17,
+      "circle": 3
+    },
+    "53.jpg": {
+      "fertile": 48,
+      "typical": 20,
+      "stain": 14,
+      "circle": 2
+    },
+    "54.jpg": {
+      "fertile": 3,
+      "typical": 38,
+      "stain": 17,
+      "circle": 0
+    },
+    "55.jpg": {
+      "fertile": 66,
+      "typical": 140,
+      "stain": 12,
+      "circle": 10
+    },
+    "56.jpg": {
+      "fertile": 66,
+      "typical": 150,
+      "stain": 16,
+      "circle": 15
+    },
+    "57.jpg": {
+      "fertile": 102,
+      "typical": 57,
+      "stain": 12,
+      "circle": 15
+    },
+    "58.jpg": {
+      "fertile": 1,
+      "typical": 125,
+      "stain": 3,
+      "circle": 0
+    },
+    "59.jpg": {
+      "fertile": 3,
+      "typical": 125,
+      "stain": 2,
+      "circle": 2
+    },
+    "6.jpg": {
+      "fertile": 47,
+      "typical": 9,
+      "stain": 38,
+      "circle": 12
+    },
+    "60.jpg": {
+      "fertile": 0,
+      "typical": 49,
+      "stain": 0,
+      "circle": 0
+    },
+    "61.jpg": {
+      "fertile": 0,
+      "typical": 105,
+      "stain": 0,
+      "circle": 0
+    },
+    "62.jpg": {
+      "fertile": 0,
+      "typical": 192,
+      "stain": 0,
+      "circle": 0
+    },
+    "63.jpg": {
+      "fertile": 58,
+      "typical": 14,
+      "stain": 9,
+      "circle": 0
+    },
+    "64.jpg": {
+      "fertile": 0,
+      "typical": 217,
+      "stain": 0,
+      "circle": 0
+    },
+    "65.jpg": {
+      "fertile": 0,
+      "typical": 117,
+      "stain": 0,
+      "circle": 9
+    },
+    "66.jpg": {
+      "fertile": 72,
+      "typical": 1,
+      "stain": 9,
+      "circle": 0
+    },
+    "67.jpg": {
+      "fertile": 0,
+      "typical": 182,
+      "stain": 0,
+      "circle": 0
+    },
+    "68.jpg": {
+      "fertile": 0,
+      "typical": 38,
+      "stain": 3,
+      "circle": 0
+    },
+    "69.jpg": {
+      "fertile": 0,
+      "typical": 39,
+      "stain": 3,
+      "circle": 0
+    },
+    "7.jpg": {
+      "fertile": 92,
+      "typical": 5,
+      "stain": 4,
+      "circle": 3
+    },
+    "70.jpg": {
+      "fertile": 0,
+      "typical": 44,
+      "stain": 0,
+      "circle": 0
+    },
+    "71.jpg": {
+      "fertile": 2,
+      "typical": 395,
+      "stain": 5,
+      "circle": 5
+    },
+    "72.jpg": {
+      "fertile": 0,
+      "typical": 54,
+      "stain": 0,
+      "circle": 2
+    },
+    "73.jpg": {
+      "fertile": 0,
+      "typical": 61,
+      "stain": 134,
+      "circle": 16
+    },
+    "74.jpg": {
+      "fertile": 23,
+      "typical": 12,
+      "stain": 58,
+      "circle": 2
+    },
+    "75.jpg": {
+      "fertile": 28,
+      "typical": 15,
+      "stain": 58,
+      "circle": 3
+    },
+    "76.jpg": {
+      "fertile": 36,
+      "typical": 17,
+      "stain": 38,
+      "circle": 2
+    },
+    "77.jpg": {
+      "fertile": 33,
+      "typical": 33,
+      "stain": 71,
+      "circle": 9
+    },
+    "78.jpg": {
+      "fertile": 93,
+      "typical": 95,
+      "stain": 10,
+      "circle": 37
+    },
+    "79.jpg": {
+      "fertile": 79,
+      "typical": 258,
+      "stain": 7,
+      "circle": 19
+    },
+    "8.jpg": {
+      "fertile": 152,
+      "typical": 9,
+      "stain": 5,
+      "circle": 3
+    },
+    "80.jpg": {
+      "fertile": 66,
+      "typical": 69,
+      "stain": 6,
+      "circle": 14
+    },
+    "81.jpg": {
+      "fertile": 137,
+      "typical": 71,
+      "stain": 17,
+      "circle": 9
+    },
+    "82.jpg": {
+      "fertile": 31,
+      "typical": 46,
+      "stain": 65,
+      "circle": 6
+    },
+    "83.jpg": {
+      "fertile": 16,
+      "typical": 70,
+      "stain": 36,
+      "circle": 17
+    },
+    "84.jpg": {
+      "fertile": 4,
+      "typical": 11,
+      "stain": 27,
+      "circle": 0
+    },
+    "85.jpg": {
+      "fertile": 10,
+      "typical": 28,
+      "stain": 43,
+      "circle": 0
+    },
+    "86.jpg": {
+      "fertile": 1,
+      "typical": 156,
+      "stain": 1,
+      "circle": 1
+    },
+    "87.jpg": {
+      "fertile": 145,
+      "typical": 40,
+      "stain": 56,
+      "circle": 0
+    },
+    "88.jpg": {
+      "fertile": 155,
+      "typical": 27,
+      "stain": 40,
+      "circle": 0
+    },
+    "89.jpg": {
+      "fertile": 187,
+      "typical": 38,
+      "stain": 6,
+      "circle": 0
+    },
+    "9.jpg": {
+      "fertile": 52,
+      "typical": 5,
+      "stain": 2,
+      "circle": 0
+    },
+    "90.jpg": {
+      "fertile": 40,
+      "typical": 24,
+      "stain": 133,
+      "circle": 0
+    },
+    "91.jpg": {
+      "fertile": 88,
+      "typical": 32,
+      "stain": 148,
+      "circle": 2
+    },
+    "92.jpg": {
+      "fertile": 66,
+      "typical": 60,
+      "stain": 30,
+      "circle": 7
+    },
+    "93.jpg": {
+      "fertile": 20,
+      "typical": 16,
+      "stain": 16,
+      "circle": 1
+    },
+    "94.jpg": {
+      "fertile": 0,
+      "typical": 39,
+      "stain": 53,
+      "circle": 3
+    },
+    "95.jpg": {
+      "fertile": 202,
+      "typical": 93,
+      "stain": 12,
+      "circle": 0
+    },
+    "96.jpg": {
+      "fertile": 351,
+      "typical": 0,
+      "stain": 2,
+      "circle": 0
+    },
+    "97.jpg": {
+      "fertile": 176,
+      "typical": 0,
+      "stain": 0,
+      "circle": 1
+    },
+    "98.jpg": {
+      "fertile": 11,
+      "typical": 33,
+      "stain": 170,
+      "circle": 0
+    },
+    "99.jpg": {
+      "fertile": 22,
+      "typical": 44,
+      "stain": 26,
+      "circle": 0
+    }
+  }
+}

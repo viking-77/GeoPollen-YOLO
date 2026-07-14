@@ -1,0 +1,8 @@
+path: /home/a100/mystudy/enyolov13
+train: splits/fold_4/train.txt
+val: splits/fold_4/val.txt
+names:
+  0: fertile
+  1: typical
+  2: stain
+  3: circle
