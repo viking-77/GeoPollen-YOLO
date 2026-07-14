@@ -1,0 +1,6 @@
+image,method,rater,fertile,sterile
+sample-01.jpg,human,observer-1,100,120
+sample-01.jpg,human,observer-2,102,118
+sample-01.jpg,human,observer-3,101,121
+sample-01.jpg,imagej,,98,125
+sample-01.jpg,model,,103,119
