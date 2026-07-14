@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from collections import Counter
@@ -12,6 +13,14 @@ from typing import Any
 
 CLASS_NAMES = ("fertile", "typical", "stain", "circle")
 STERILE_NAMES = ("typical", "stain", "circle")
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -32,6 +41,13 @@ class DetectorSettings:
         weights = Path(data["weights"])
         if not weights.is_absolute():
             weights = (manifest_path.parent / weights).resolve()
+        expected_digest = data.get("weights_sha256")
+        if expected_digest and weights.is_file():
+            observed_digest = file_sha256(weights)
+            if observed_digest != expected_digest:
+                raise ValueError(
+                    f"Weight SHA-256 mismatch for {weights}: expected {expected_digest}, got {observed_digest}"
+                )
         return cls(
             weights=weights,
             imgsz=int(data["imgsz"]),

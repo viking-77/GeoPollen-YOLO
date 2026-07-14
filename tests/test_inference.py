@@ -55,6 +55,25 @@ class InferenceTests(unittest.TestCase):
             self.assertEqual(settings.weights, root / "best.pt")
             self.assertEqual(settings.max_det, 1000)
 
+    def test_manifest_rejects_weight_hash_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "best.pt").write_bytes(b"model contents")
+            manifest = root / "model.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "weights": "best.pt",
+                        "weights_sha256": "0" * 64,
+                        "imgsz": 960,
+                        "confidence": 0.45,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                DetectorSettings.from_manifest(manifest)
+
     def test_detector_uses_manifest_settings(self) -> None:
         model = FakeModel()
         settings = DetectorSettings(Path("unused.pt"), imgsz=800, confidence=0.47)
