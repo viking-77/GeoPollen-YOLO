@@ -72,13 +72,18 @@ require_weights ablation-p2p4-fold0-seed42
 evaluate_experiment ablation-p2p4-fold0-seed42 960
 
 train_if_needed \
-    configs/experiments/ablation-p2p4-hier-fold0.yaml \
-    ablation-p2p4-hier-fold0-seed42
-evaluate_experiment ablation-p2p4-hier-fold0-seed42 960
+    configs/experiments/ablation-p2p4-remap-fold0.yaml \
+    ablation-p2p4-remap-fold0-seed42
+evaluate_experiment ablation-p2p4-remap-fold0-seed42 960
 
 train_if_needed \
-    configs/experiments/ablation-p2p4-800-fold0.yaml \
-    ablation-p2p4-800-fold0-seed42
-evaluate_experiment ablation-p2p4-800-fold0-seed42 800
+    configs/experiments/ablation-p2p4-remap-hier-fold0.yaml \
+    ablation-p2p4-remap-hier-fold0-seed42
+evaluate_experiment ablation-p2p4-remap-hier-fold0-seed42 960
+
+train_if_needed \
+    configs/experiments/ablation-p2p4-remap-800-fold0.yaml \
+    ablation-p2p4-remap-800-fold0-seed42
+evaluate_experiment ablation-p2p4-remap-800-fold0-seed42 800
 
 echo "Ablation queue complete"

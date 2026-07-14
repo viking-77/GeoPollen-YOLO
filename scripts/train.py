@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -17,12 +18,43 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--name")
     parser.add_argument("--device")
+    parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
 
 def resolve(project: Path, value: str) -> str:
     path = Path(value)
     return str(path if path.is_absolute() else (project / path).resolve())
+
+
+def remap_state_dict(
+    source_state: dict[str, Any],
+    target_state: dict[str, Any],
+    rules: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Map compatible pretrained tensors between renamed or shifted model branches."""
+    remapped: dict[str, Any] = {}
+    for rule in rules:
+        source_prefix = rule["source"]
+        target_prefix = rule["target"]
+        for source_key, source_value in source_state.items():
+            if not source_key.startswith(source_prefix):
+                continue
+            target_key = target_prefix + source_key[len(source_prefix) :]
+            target_value = target_state.get(target_key)
+            if target_value is not None and target_value.shape == source_value.shape:
+                remapped[target_key] = source_value
+    return remapped
+
+
+def load_remapped_pretrained(model: Any, pretrained: str, rules: list[dict[str, str]], yolo_cls: Any) -> None:
+    """Load only shape-compatible tensors selected by explicit prefix mapping rules."""
+    source_model = yolo_cls(pretrained).model
+    source_state = source_model.state_dict()
+    target_state = model.model.state_dict()
+    remapped = remap_state_dict(source_state, target_state, rules)
+    model.model.load_state_dict(remapped, strict=False)
+    print(f"Scale-aware remap transferred {len(remapped)} tensors from {len(rules)} rules")
 
 
 def main() -> None:
@@ -53,7 +85,14 @@ def main() -> None:
     model = YOLO(resolve(project, config["model"]))
     pretrained = config.get("pretrained")
     if pretrained:
-        model.load(resolve(project, pretrained))
+        pretrained = resolve(project, pretrained)
+        model.load(pretrained)
+        remap_rules = config.get("pretrained_remap", [])
+        if remap_rules:
+            load_remapped_pretrained(model, pretrained, remap_rules, YOLO)
+    if args.dry_run:
+        model.model.info(imgsz=train_args.get("imgsz", 640))
+        return
     model.train(**train_args)
 
 
