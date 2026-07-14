@@ -1,0 +1,97 @@
+{
+  "weights": "/home/viking/enyolov13_benchmark/weights/p3p4-hier-best.pt",
+  "images": "/home/viking/enyolov13_benchmark/images",
+  "image_count": 20,
+  "imgsz": 960,
+  "batch": 1,
+  "precision": "fp32",
+  "confidence": 0.45,
+  "iou": 0.7,
+  "agnostic_nms": true,
+  "max_det": 1000,
+  "warmup": 50,
+  "runs_per_trial": 200,
+  "trials": [
+    {
+      "trial": 1,
+      "model_only": {
+        "mean_ms": 28.006025791168213,
+        "median_ms": 26.025471687316895,
+        "std_ms": 5.295667063295539,
+        "p95_ms": 38.165964317321766,
+        "fps_from_mean": 35.70660140987777
+      },
+      "end_to_end": {
+        "mean_ms": 113.00156039501871,
+        "median_ms": 51.185723000003236,
+        "std_ms": 122.44963112061232,
+        "p95_ms": 370.8762585500494,
+        "fps_from_mean": 8.849435321992965
+      }
+    },
+    {
+      "trial": 2,
+      "model_only": {
+        "mean_ms": 26.682029829025268,
+        "median_ms": 24.168960571289062,
+        "std_ms": 5.6685663630163825,
+        "p95_ms": 38.57218723297116,
+        "fps_from_mean": 37.478407992490105
+      },
+      "end_to_end": {
+        "mean_ms": 112.51365797499602,
+        "median_ms": 50.86046250005438,
+        "std_ms": 121.99138389896399,
+        "p95_ms": 378.89513119989715,
+        "fps_from_mean": 8.887809871244526
+      }
+    },
+    {
+      "trial": 3,
+      "model_only": {
+        "mean_ms": 25.501886405944823,
+        "median_ms": 23.791104316711426,
+        "std_ms": 4.763048153043835,
+        "p95_ms": 34.894695281982415,
+        "fps_from_mean": 39.212785441899186
+      },
+      "end_to_end": {
+        "mean_ms": 114.78139489000226,
+        "median_ms": 51.24272550006026,
+        "std_ms": 125.0901351910013,
+        "p95_ms": 386.4539047500784,
+        "fps_from_mean": 8.712213342226097
+      }
+    }
+  ],
+  "aggregate": {
+    "model_only_mean_ms": 26.729980675379434,
+    "model_only_mean_ms_std_across_trials": 1.2527581482099026,
+    "model_only_fps": 37.411175568902834,
+    "end_to_end_mean_ms": 113.43220442000566,
+    "end_to_end_mean_ms_std_across_trials": 1.1936282445188808,
+    "end_to_end_fps": 8.815838545262665
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "cuda_capability": [
+      8,
+      6
+    ],
+    "total_memory_mib": 8192,
+    "nvidia_smi": {
+      "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+      "driver": "576.80",
+      "memory_mib": "8192",
+      "power_limit_w": "[N/A]"
+    }
+  },
+  "software": {
+    "python": "3.11.13",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch": "2.2.2+cu121",
+    "cuda_runtime": "12.1",
+    "cudnn": 8902,
+    "cudnn_benchmark": true
+  }
+}
