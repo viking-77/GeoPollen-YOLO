@@ -21,7 +21,7 @@ python scripts/audit_dataset.py --dataset dataset --output reports/dataset-audit
 python scripts/make_splits.py --project /home/a100/mystudy/enyolov13
 ```
 
-## Baseline smoke test
+## Training
 
 ```bash
 python scripts/train.py \
@@ -32,3 +32,109 @@ python scripts/train.py \
 
 The full experiment omits the two overrides. Validation and inference use `max_det=1000` because
 individual images contain up to 407 annotated pollen grains.
+
+The fixed seed-42 ablation queue is:
+
+```bash
+nohup bash scripts/run_ablation_queue.sh > reports/ablation-queue.log 2>&1 &
+```
+
+Scale-aware pretraining mappings can be audited without training:
+
+```bash
+python scripts/train.py \
+  --config configs/experiments/ablation-p2p4-remap-fold0.yaml \
+  --dry-run
+```
+
+After selecting a final architecture, run all fixed seeds with:
+
+```bash
+bash scripts/run_replicates.sh CONFIG EXPERIMENT_PREFIX IMGSZ
+```
+
+The fixed seeds are 42, 3407 and 20260714. The selection rules and outcome priority are frozen in
+`reports/experiment-protocol.md`.
+
+## Evaluation
+
+Export detector metrics and actual-input-size FLOPs:
+
+```bash
+python scripts/evaluate_detection.py \
+  --weights runs/train/EXPERIMENT/weights/best.pt \
+  --data configs/data/pollen-fold0.yaml \
+  --imgsz 960 --batch 16 --max-det 1000 \
+  --output reports/detection/EXPERIMENT.json
+```
+
+Select the application confidence on validation data and export four-class, binary, count and
+fertility-rate outcomes:
+
+```bash
+python scripts/evaluate_application.py \
+  --weights runs/train/EXPERIMENT/weights/best.pt \
+  --data configs/data/pollen-fold0.yaml \
+  --imgsz 960 --threshold auto --iou 0.7 --match-iou 0.5 --max-det 1000 \
+  --output reports/application/EXPERIMENT
+python scripts/summarize_experiments.py
+python scripts/summarize_replicates.py
+```
+
+For the independent human/ImageJ/model experiment, fill a copy of
+`reports/agreement-input-template.csv` and run:
+
+```bash
+python scripts/analyze_method_agreement.py \
+  --input PATH/independent-method-counts.csv \
+  --output reports/agreement-independent
+```
+
+## Deployment benchmark
+
+Run FP32 and FP16 separately on the RTX 3070 Laptop GPU. This reports both model-only and
+end-to-end batch-1 latency after warm-up:
+
+```bash
+python scripts/benchmark_inference.py \
+  --weights artifacts/models/SELECTED.pt \
+  --images PATH/independent-images \
+  --imgsz 800 --precision fp16 --device 0 \
+  --conf VALIDATION_THRESHOLD --iou 0.7 --max-det 1000 \
+  --warmup 50 --runs 200 --trials 3 \
+  --output reports/benchmark/selected-rtx3070-fp16.json
+```
+
+Do not use A100 training/validation timing as the deployment FPS result.
+
+## Backend
+
+Package the selected model and its frozen validation settings:
+
+```bash
+python scripts/package_model.py \
+  --experiment EXPERIMENT \
+  --weights runs/train/EXPERIMENT/weights/best.pt \
+  --detection-report reports/detection/EXPERIMENT.json \
+  --application-report reports/application/EXPERIMENT/summary.json
+```
+
+Then place the existing frontend at `templates/index.html` and run:
+
+```bash
+export POLLEN_MODEL_MANIFEST=artifacts/models/current.json
+python backend/app.py
+```
+
+The backend keeps all four output classes and additionally returns sterile count, total count and
+fertility percentage. Breeding-line thresholds are intentionally not hard-coded until they have
+been biologically validated.
+
+## Verification
+
+```bash
+python -m unittest discover -s tests
+git diff --check
+```
+
+Literature-based positioning is recorded in `reports/literature-positioning.md`.
