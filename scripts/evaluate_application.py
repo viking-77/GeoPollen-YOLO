@@ -183,12 +183,14 @@ def write_outputs(output: Path, summary: dict[str, object], sweep: list[dict[str
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     with (output / "per-image.csv").open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]) if rows else ["image"])
+        writer = csv.DictWriter(
+            stream, fieldnames=list(rows[0]) if rows else ["image"], lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
     if sweep:
         with (output / "threshold-sweep.csv").open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(sweep[0]))
+            writer = csv.DictWriter(stream, fieldnames=list(sweep[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(sweep)
 

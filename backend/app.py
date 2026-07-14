@@ -173,6 +173,7 @@ def create_app(detector: PollenDetector | Any | None = None, base_dir: Path | No
                 "model": {
                     "imgsz": getattr(settings, "imgsz", None),
                     "confidence": getattr(settings, "confidence", None),
+                    "agnostic_nms": getattr(settings, "agnostic_nms", None),
                     "max_det": getattr(settings, "max_det", None),
                 },
             }

@@ -187,7 +187,7 @@ def main() -> None:
     )
     rows = flatten_pair_rows(comparisons)
     with (output / "pairwise-metrics.csv").open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"Analyzed {len(data)} series; wrote results to {output}")

@@ -122,7 +122,9 @@ def main() -> None:
     dtype = torch.float16 if half else torch.float32
     tensor = torch.rand(1, 3, args.imgsz, args.imgsz, device=f"cuda:{device_index}", dtype=dtype)
 
-    model_call = lambda: network(tensor)
+    @torch.inference_mode()
+    def model_call() -> object:
+        return network(tensor)
     image_index = 0
 
     def end_to_end_call() -> object:

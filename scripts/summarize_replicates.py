@@ -60,7 +60,7 @@ def main() -> None:
     output = resolve(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(output_rows)
     print(f"Wrote {len(output_rows)} replicate groups to {output}")

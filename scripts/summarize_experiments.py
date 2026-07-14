@@ -123,7 +123,7 @@ def main() -> None:
         raise SystemExit(f"No detection JSON files found in {detection_dir}")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.with_suffix(".csv").open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     write_markdown(output.with_suffix(".md"), rows)
