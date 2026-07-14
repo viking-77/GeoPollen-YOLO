@@ -2,9 +2,11 @@
 
 Project root on the A100 server: `/home/a100/mystudy/enyolov13`.
 
-The current phase establishes a reproducible YOLOv13n baseline for four pollen classes:
-`fertile`, `typical`, `stain`, and `circle`. Application-level evaluation merges the latter three
-classes into `sterile` while retaining all four outputs.
+The system detects four pollen classes: `fertile`, `typical`, `stain`, and `circle`.
+Application-level evaluation merges the latter three classes into `sterile` while retaining all
+four outputs. The selected model keeps the YOLOv13 HyperACE backbone, removes the large-object P5
+detection branch, retains P3/P4 detection, remaps compatible pretrained head tensors, and adds a
+fertile-versus-sterile hierarchy loss during training.
 
 ## Environment
 
@@ -56,6 +58,12 @@ bash scripts/run_replicates.sh CONFIG EXPERIMENT_PREFIX IMGSZ
 The fixed seeds are 42, 3407 and 20260714. The selection rules and outcome priority are frozen in
 `reports/experiment-protocol.md`.
 
+The complete baseline/final replication queue is:
+
+```bash
+bash scripts/run_final_replicates.sh
+```
+
 ## Evaluation
 
 Export detector metrics and actual-input-size FLOPs:
@@ -99,13 +107,15 @@ end-to-end batch-1 latency after warm-up:
 python scripts/benchmark_inference.py \
   --weights artifacts/models/SELECTED.pt \
   --images PATH/independent-images \
-  --imgsz 800 --precision fp16 --device 0 \
+  --imgsz 960 --precision fp16 --device 0 \
   --conf VALIDATION_THRESHOLD --iou 0.7 --max-det 1000 \
   --warmup 50 --runs 200 --trials 3 \
   --output reports/benchmark/selected-rtx3070-fp16.json
 ```
 
 Do not use A100 training/validation timing as the deployment FPS result.
+The fixed RTX 3070 Laptop GPU benchmark and raw trial measurements are recorded in
+`reports/rtx3070-benchmark.md` and `reports/benchmark/`.
 
 ## Backend
 
