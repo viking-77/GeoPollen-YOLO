@@ -4,7 +4,7 @@ set -eo pipefail
 cd "$(dirname "$0")/.."
 source scripts/activate.sh
 
-dependency_pid="$(<runs/pollenhier-cfh-followup.pid)"
+dependency_pid="$(<runs/pollenhier-smdg-replicates.pid)"
 while kill -0 "$dependency_pid" 2>/dev/null; do
     state="$(ps -p "$dependency_pid" -o stat= 2>/dev/null || true)"
     [[ "$state" == Z* ]] && break
