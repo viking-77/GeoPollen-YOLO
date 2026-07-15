@@ -73,3 +73,42 @@ Admission to combination experiments requires all of the following relative to t
 The automated comparison is implemented in `scripts/compare_pollenhier_screening.py`. Only admitted modules proceed to
 combination experiments. The final selected architecture is rerun with seeds 42, 3407 and 20260714. Independent data
 remain untouched until labels are available and the architecture, confidence threshold and package manifest are frozen.
+
+## Outcome-driven revision after module screening
+
+The seed-42 experiments rejected CFHDetect and dual-position DPD because they increased fertility-rate or counting
+error. SMDG passed the original seed-42 gate, but its paired three-seed result was not stable enough for selection:
+binary macro-F1 increased by only 0.0014 and fertility-rate MAE decreased by 0.0512 percentage points, while the
+standard deviation of the paired rate-MAE change was 0.2323 percentage points. It also increased total-count NMAE by
+0.6160 percentage points and reduced mAP50-95 by 0.0091. SMDG is therefore retained as an ablation, not as the final
+model.
+
+The primary endpoint is now explicitly the fertile-versus-sterile decision. The three sterile subtypes remain in the
+four-class output for interpretability, but subtype variation cannot by itself reject a model that improves the
+pre-specified binary endpoints. The revised endpoint order is:
+
+1. image-level fertility-rate MAE and fertile/sterile macro-F1;
+2. fertile, sterile and total-count normalized MAE;
+3. mAP50-95 and four-class diagnostics;
+4. parameters, FLOPs and measured latency, subject to no regression from the zero-overhead loss candidates.
+
+## Fertility-rate consistency (FRC)
+
+FRC is a training-only loss and preserves the reference architecture exactly. For every positive task-aligned anchor,
+the four logits are converted to fertile and sterile group probabilities. Anchor predictions are quality-weighted and
+pooled per assigned ground-truth grain before the image-level fertile proportion is calculated. This per-grain pooling
+prevents objects with more assigned anchors from receiving greater weight. A Smooth-L1 penalty aligns the predicted
+proportion with the annotated fertile proportion for the same augmented training image. The fixed screening settings
+are gain 0.2 and beta 0.02. Because FRC is absent from inference, it adds no deployed parameters or FLOPs.
+
+## Optional NWD-CIoU localization
+
+If FRC does not pass the application gate, the next single-factor candidate is a training-only hybrid of CIoU and
+normalized Gaussian Wasserstein distance (NWD). The NWD normalization constant is fixed at 32 pixels, approximately
+the diagonal of the median 960-pixel training box (23.25 by 22.50 pixels), and the fixed NWD mixture weight is 0.2.
+NWD is not used to alter task-aligned assignment in this first test, limiting the change to localization supervision.
+It also adds no inference parameters, FLOPs or latency.
+
+The 30-image independent set remains sealed during this revision. Integrity auditing found one exact SHA-256 match
+with the 100-image development dataset, so the set is ineligible for independent evaluation until that image is
+replaced or excluded by a frozen manifest. The other 29 image-label pairs pass YOLO field and coordinate validation.
