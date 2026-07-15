@@ -169,6 +169,10 @@ class v8DetectionLoss:
         self.hierarchy_gain = float(hierarchy.get("gain", 0.0))
         self.hierarchy_fertile_class = int(hierarchy.get("fertile_class", 0))
         self.hierarchy_sterile_classes = tuple(int(index) for index in hierarchy.get("sterile_classes", [1, 2, 3]))
+        rate_consistency = model.yaml.get("fertility_rate_consistency", {})
+        rate_consistency = rate_consistency if isinstance(rate_consistency, dict) else {}
+        self.rate_consistency_gain = float(rate_consistency.get("gain", 0.0))
+        self.rate_consistency_beta = float(rate_consistency.get("beta", 0.02))
         self.hyp = h
         self.stride = m.stride  # model strides
         self.nc = m.nc  # number of classes
@@ -182,12 +186,16 @@ class v8DetectionLoss:
         self.bbox_loss = BboxLoss(m.reg_max).to(device)
         self.proj = torch.arange(m.reg_max, dtype=torch.float, device=device)
 
-        if self.hierarchy_gain:
+        if self.hierarchy_gain or self.rate_consistency_gain:
             hierarchy_classes = {self.hierarchy_fertile_class, *self.hierarchy_sterile_classes}
             if self.nc != 4 or hierarchy_classes != set(range(self.nc)):
                 raise ValueError(
-                    "fertility_hierarchy requires exactly four classes partitioned into one fertile and three sterile classes"
+                    "fertility objectives require exactly four classes partitioned into one fertile and three sterile classes"
                 )
+        if self.rate_consistency_gain < 0.0:
+            raise ValueError("fertility_rate_consistency gain must be non-negative")
+        if self.rate_consistency_beta <= 0.0:
+            raise ValueError("fertility_rate_consistency beta must be positive")
 
     @staticmethod
     def logical_or_logits(logits):
@@ -206,6 +214,60 @@ class v8DetectionLoss:
         sterile_targets = target_scores[..., self.hierarchy_sterile_classes].amax(dim=-1)
         group_targets = torch.stack((fertile_targets, sterile_targets), dim=-1).to(pred_scores.dtype)
         return self.bce(group_logits, group_targets).sum() / target_scores_sum
+
+    def fertility_rate_consistency_loss(
+        self, pred_scores, target_scores, fg_mask, target_gt_idx, gt_labels, mask_gt
+    ):
+        """Align each image's differentiable fertile proportion with its annotated proportion.
+
+        Task-aligned positives are first pooled per ground-truth pollen grain, preventing a grain
+        with more assigned anchors from dominating the image-level rate. The loss is used only in
+        training and therefore adds no parameters, FLOPs, or latency at inference.
+        """
+        probabilities = pred_scores.float().sigmoid()
+        fertile_probability = probabilities[..., self.hierarchy_fertile_class]
+        sterile_probability = 1.0 - (1.0 - probabilities[..., self.hierarchy_sterile_classes]).prod(dim=-1)
+        anchor_fertile_rate = fertile_probability / (
+            fertile_probability + sterile_probability
+        ).clamp_min(torch.finfo(probabilities.dtype).eps)
+
+        image_losses = []
+        for batch_index in range(pred_scores.shape[0]):
+            positive = fg_mask[batch_index]
+            ground_truth_count = int(mask_gt[batch_index].sum().item())
+            if ground_truth_count == 0 or not positive.any():
+                continue
+
+            gt_indices = target_gt_idx[batch_index, positive].long()
+            quality = target_scores[batch_index, positive].sum(dim=-1).float()
+            pooled_numerator = torch.zeros(ground_truth_count, device=pred_scores.device, dtype=torch.float32)
+            pooled_denominator = torch.zeros_like(pooled_numerator)
+            pooled_numerator.scatter_add_(
+                0, gt_indices, quality * anchor_fertile_rate[batch_index, positive]
+            )
+            pooled_denominator.scatter_add_(0, gt_indices, quality)
+            assigned = pooled_denominator > 0
+            if not assigned.any():
+                continue
+
+            predicted_per_grain = pooled_numerator[assigned] / pooled_denominator[assigned]
+            predicted_rate = predicted_per_grain.mean()
+            fertile_targets = gt_labels[batch_index, :ground_truth_count, 0].long().eq(
+                self.hierarchy_fertile_class
+            )
+            target_rate = fertile_targets[assigned].float().mean()
+            image_losses.append(
+                F.smooth_l1_loss(
+                    predicted_rate,
+                    target_rate,
+                    reduction="mean",
+                    beta=self.rate_consistency_beta,
+                )
+            )
+
+        if not image_losses:
+            return pred_scores.sum() * 0.0
+        return torch.stack(image_losses).mean()
 
     def preprocess(self, targets, batch_size, scale_tensor):
         """Preprocesses the target counts and matches with the input batch size to output a tensor."""
@@ -260,7 +322,7 @@ class v8DetectionLoss:
         # dfl_conf = pred_distri.view(batch_size, -1, 4, self.reg_max).detach().softmax(-1)
         # dfl_conf = (dfl_conf.amax(-1).mean(-1) + dfl_conf.amax(-1).amin(-1)) / 2
 
-        _, target_bboxes, target_scores, fg_mask, _ = self.assigner(
+        _, target_bboxes, target_scores, fg_mask, target_gt_idx = self.assigner(
             # pred_scores.detach().sigmoid() * 0.8 + dfl_conf.unsqueeze(-1) * 0.2,
             pred_scores.detach().sigmoid(),
             (pred_bboxes.detach() * stride_tensor).type(gt_bboxes.dtype),
@@ -278,6 +340,10 @@ class v8DetectionLoss:
         if self.hierarchy_gain:
             loss[1] += self.hierarchy_gain * self.hierarchy_classification_loss(
                 pred_scores, target_scores, target_scores_sum
+            )
+        if self.rate_consistency_gain:
+            loss[1] += self.rate_consistency_gain * self.fertility_rate_consistency_loss(
+                pred_scores, target_scores, fg_mask, target_gt_idx, gt_labels, mask_gt
             )
 
         # Bbox loss

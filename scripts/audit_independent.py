@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -46,6 +47,34 @@ def label_for(image: Path, candidate_root: Path) -> Path:
     return candidate_root / "labels" / f"{image.stem}.txt"
 
 
+def audit_label(path: Path, class_count: int = 4) -> list[dict[str, object]]:
+    """Return format/range errors without exposing blind-set class statistics."""
+    errors: list[dict[str, object]] = []
+    for line_number, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), start=1):
+        line = raw.strip()
+        if not line:
+            continue
+        fields = line.split()
+        if len(fields) != 5:
+            errors.append({"line": line_number, "reason": "expected_5_fields"})
+            continue
+        try:
+            class_value = float(fields[0])
+            coordinates = [float(value) for value in fields[1:]]
+        except ValueError:
+            errors.append({"line": line_number, "reason": "non_numeric_value"})
+            continue
+        if not class_value.is_integer() or not 0 <= int(class_value) < class_count:
+            errors.append({"line": line_number, "reason": "class_out_of_range"})
+        if not all(math.isfinite(value) for value in coordinates):
+            errors.append({"line": line_number, "reason": "non_finite_coordinate"})
+        elif not all(0.0 <= value <= 1.0 for value in coordinates):
+            errors.append({"line": line_number, "reason": "coordinate_out_of_range"})
+        elif coordinates[2] <= 0.0 or coordinates[3] <= 0.0:
+            errors.append({"line": line_number, "reason": "non_positive_box_size"})
+    return errors
+
+
 def relative(path: Path) -> str:
     try:
         return str(path.relative_to(PROJECT_ROOT))
@@ -58,13 +87,17 @@ def main() -> None:
     reference_root = resolve(args.reference_images)
     candidate_root = resolve(args.candidate)
     references = image_paths(reference_root)
-    candidates = image_paths(candidate_root)
+    # Prefer the canonical YOLO layout and ignore legacy files placed directly in
+    # the candidate root. This prevents stale uploads from silently entering an audit.
+    candidate_images_root = candidate_root / "images"
+    candidates = image_paths(candidate_images_root if candidate_images_root.is_dir() else candidate_root)
     reference_by_hash: dict[str, list[Path]] = defaultdict(list)
     for path in references:
         reference_by_hash[sha256(path)].append(path)
 
     duplicate_rows = []
     missing_labels = []
+    invalid_labels = []
     labelled_novel = 0
     dimensions: dict[str, int] = defaultdict(int)
     for path in candidates:
@@ -83,8 +116,20 @@ def main() -> None:
         label = label_for(path, candidate_root)
         if not label.is_file():
             missing_labels.append(relative(path))
-        elif not reference_matches:
-            labelled_novel += 1
+        else:
+            errors = audit_label(label)
+            if errors:
+                invalid_labels.append({"label": relative(label), "errors": errors})
+            elif not reference_matches:
+                labelled_novel += 1
+
+    label_root = candidate_root / "labels"
+    candidate_stems = {path.stem for path in candidates}
+    orphan_labels = sorted(
+        relative(path)
+        for path in label_root.glob("*.txt")
+        if path.stem.lower() not in {"classes", "class"} and path.stem not in candidate_stems
+    ) if label_root.is_dir() else []
 
     report = {
         "reference_images": relative(reference_root),
@@ -96,8 +141,14 @@ def main() -> None:
         "exact_cross_set_duplicates": duplicate_rows,
         "missing_label_count": len(missing_labels),
         "missing_labels": missing_labels,
+        "invalid_label_count": len(invalid_labels),
+        "invalid_labels": invalid_labels,
+        "orphan_label_count": len(orphan_labels),
+        "orphan_labels": orphan_labels,
         "novel_labelled_image_count": labelled_novel,
-        "eligible_for_labelled_independent_evaluation": len(duplicate_rows) == 0 and not missing_labels,
+        "eligible_for_labelled_independent_evaluation": (
+            len(duplicate_rows) == 0 and not missing_labels and not invalid_labels and not orphan_labels
+        ),
         "notes": [
             "Exact duplicates are detected by SHA-256 and must not enter independent metrics.",
             "This audit does not establish biological-material independence or detect near-duplicate fields of view.",
