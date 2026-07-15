@@ -6,6 +6,7 @@ import math
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.nn.init import constant_, xavier_uniform_
 
 from ultralytics.utils.tal import TORCH_1_10, dist2bbox, dist2rbox, make_anchors
@@ -15,7 +16,7 @@ from .conv import Conv, DWConv
 from .transformer import MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer
 from .utils import bias_init_with_prob, linear_init
 
-__all__ = "Detect", "Segment", "Pose", "Classify", "OBB", "RTDETRDecoder", "v10Detect"
+__all__ = "Detect", "CFHDetect", "Segment", "Pose", "Classify", "OBB", "RTDETRDecoder", "v10Detect"
 
 
 class Detect(nn.Module):
@@ -170,6 +171,71 @@ class Detect(nn.Module):
         scores, index = scores.flatten(1).topk(min(max_det, anchors))
         i = torch.arange(batch_size)[..., None]  # batch indices
         return torch.cat([boxes[i, index // nc], scores[..., None], (index % nc)[..., None].float()], dim=-1)
+
+
+class CFHDetect(Detect):
+    """Objectness-gated conditional fertility hierarchy detection head.
+
+    The head factorizes the four pollen probabilities into an objectness term,
+    a fertile-versus-sterile term and a conditional three-way sterile subtype
+    distribution. It reconstructs four mutually consistent class probabilities
+    before the standard YOLO assignment and loss are applied.
+    """
+
+    raw_cls_channels = 5  # objectness, sterile, typical|sterile, stain|sterile, circle|sterile
+
+    def __init__(self, nc=4, ch=()):
+        """Initialize a four-class conditional fertility hierarchy head."""
+        if nc != 4:
+            raise ValueError("CFHDetect requires four classes: fertile, typical, stain and circle")
+        super().__init__(nc, ch)
+        c3 = max(ch[0], min(self.nc, 100))
+        self.cv3 = nn.ModuleList(
+            nn.Sequential(
+                nn.Sequential(DWConv(x, x, 3), Conv(x, c3, 1)),
+                nn.Sequential(DWConv(c3, c3, 3), Conv(c3, c3, 1)),
+                nn.Conv2d(c3, self.raw_cls_channels, 1),
+            )
+            for x in ch
+        )
+
+    @staticmethod
+    def conditional_class_probabilities(raw_logits):
+        """Reconstruct fertile and three sterile-subtype probabilities."""
+        if raw_logits.shape[1] != CFHDetect.raw_cls_channels:
+            raise ValueError(f"expected {CFHDetect.raw_cls_channels} raw class channels, got {raw_logits.shape[1]}")
+        raw = raw_logits.float()
+        objectness = raw[:, 0:1].sigmoid()
+        sterile = raw[:, 1:2].sigmoid()
+        subtype = F.softmax(raw[:, 2:5], dim=1)
+        probabilities = torch.cat((objectness * (1.0 - sterile), objectness * sterile * subtype), dim=1)
+        return probabilities.to(raw_logits.dtype)
+
+    @staticmethod
+    def conditional_class_logits(raw_logits):
+        """Return stable logits corresponding to the reconstructed probabilities."""
+        probabilities = CFHDetect.conditional_class_probabilities(raw_logits).float()
+        eps = torch.finfo(probabilities.dtype).eps
+        probabilities = probabilities.clamp(min=eps, max=1.0 - eps)
+        return (torch.log(probabilities) - torch.log1p(-probabilities)).to(raw_logits.dtype)
+
+    def forward(self, x):
+        """Return standard YOLO tensors backed by conditional hierarchical probabilities."""
+        for i in range(self.nl):
+            raw_cls = self.cv3[i](x[i])
+            cls_logits = self.conditional_class_logits(raw_cls)
+            x[i] = torch.cat((self.cv2[i](x[i]), cls_logits), 1)
+        if self.training:
+            return x
+        y = self._inference(x)
+        return y if self.export else (y, x)
+
+    def bias_init(self):
+        """Initialize box and hierarchical classification priors."""
+        for box_branch, cls_branch, stride in zip(self.cv2, self.cv3, self.stride):
+            box_branch[-1].bias.data[:] = 1.0
+            cls_branch[-1].bias.data.zero_()
+            cls_branch[-1].bias.data[0] = math.log(5 / (640 / stride) ** 2)
 
 
 class Segment(Detect):
