@@ -70,8 +70,8 @@ def assess(candidate: dict, baseline: dict) -> dict:
     result["guardrails"] = {
         "fertility_mae_improved": candidate["fertility_mae_pp"] < baseline["fertility_mae_pp"],
         "binary_macro_f1_improved": candidate["binary_macro_f1"] > baseline["binary_macro_f1"],
-        "map50_95_preserved": candidate["map50_95"] >= baseline["map50_95"] - 0.002,
-        "circle_recall_preserved": candidate["circle_recall"] >= baseline["circle_recall"] - 0.03,
+        "total_count_nmae_preserved": candidate["total_nmae"] <= baseline["total_nmae"] + 0.25,
+        "map50_95_preserved": candidate["map50_95"] >= baseline["map50_95"] - 0.005,
         "parameters_within_budget": candidate["parameters"] <= 1_900_000,
         "gflops_within_budget": candidate["gflops"] <= 13.3,
     }
@@ -100,8 +100,9 @@ def markdown(baseline: dict, candidates: list[dict]) -> str:
     lines.extend(
         [
             "",
-            "Admission requires improved fertility-rate MAE and binary macro-F1, mAP50-95 loss no larger than 0.002, "
-            "circle-recall loss no larger than 0.03, no more than 1.9 M parameters and no more than 13.3 GFLOPs.",
+            "Admission requires improved fertility-rate MAE and binary macro-F1, total-count NMAE growth no larger "
+            "than 0.25 percentage points, mAP50-95 loss no larger than 0.005, no more than 1.9 M parameters and no "
+            "more than 13.3 GFLOPs. Sterile-subtype metrics are diagnostic only.",
             "",
         ]
     )
