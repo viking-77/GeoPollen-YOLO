@@ -91,16 +91,51 @@ class DFLoss(nn.Module):
 class BboxLoss(nn.Module):
     """Criterion class for computing training losses during training."""
 
-    def __init__(self, reg_max=16):
+    def __init__(self, reg_max=16, nwd_gain=0.0, nwd_constant=32.0):
         """Initialize the BboxLoss module with regularization maximum and DFL settings."""
         super().__init__()
         self.dfl_loss = DFLoss(reg_max) if reg_max > 1 else None
+        self.nwd_gain = float(nwd_gain)
+        self.nwd_constant = float(nwd_constant)
 
-    def forward(self, pred_dist, pred_bboxes, anchor_points, target_bboxes, target_scores, target_scores_sum, fg_mask):
+    @staticmethod
+    def normalized_wasserstein_similarity(box1, box2, constant=32.0):
+        """Compute NWD similarity after modelling axis-aligned boxes as 2-D Gaussians."""
+        box1_xywh = xyxy2xywh(box1)
+        box2_xywh = xyxy2xywh(box2)
+        center_distance = (box1_xywh[..., :2] - box2_xywh[..., :2]).pow(2).sum(dim=-1, keepdim=True)
+        size_distance = ((box1_xywh[..., 2:] - box2_xywh[..., 2:]) * 0.5).pow(2).sum(
+            dim=-1, keepdim=True
+        )
+        wasserstein_distance = (center_distance + size_distance).clamp_min(0.0).sqrt()
+        return torch.exp(-wasserstein_distance / constant)
+
+    def forward(
+        self,
+        pred_dist,
+        pred_bboxes,
+        anchor_points,
+        target_bboxes,
+        target_scores,
+        target_scores_sum,
+        fg_mask,
+        stride_tensor=None,
+    ):
         """IoU loss."""
         weight = target_scores.sum(-1)[fg_mask].unsqueeze(-1)
         iou = bbox_iou(pred_bboxes[fg_mask], target_bboxes[fg_mask], xywh=False, CIoU=True)
-        loss_iou = ((1.0 - iou) * weight).sum() / target_scores_sum
+        similarity = iou
+        if self.nwd_gain:
+            if stride_tensor is None:
+                raise ValueError("stride_tensor is required when NWD localization is enabled")
+            stride = stride_tensor.view(1, -1, 1).expand(pred_bboxes.shape[0], -1, -1)[fg_mask]
+            nwd = self.normalized_wasserstein_similarity(
+                pred_bboxes[fg_mask] * stride,
+                target_bboxes[fg_mask] * stride,
+                self.nwd_constant,
+            )
+            similarity = (1.0 - self.nwd_gain) * iou + self.nwd_gain * nwd
+        loss_iou = ((1.0 - similarity) * weight).sum() / target_scores_sum
 
         # DFL loss
         if self.dfl_loss:
@@ -173,6 +208,10 @@ class v8DetectionLoss:
         rate_consistency = rate_consistency if isinstance(rate_consistency, dict) else {}
         self.rate_consistency_gain = float(rate_consistency.get("gain", 0.0))
         self.rate_consistency_beta = float(rate_consistency.get("beta", 0.02))
+        nwd = model.yaml.get("tiny_object_nwd", {})
+        nwd = nwd if isinstance(nwd, dict) else {}
+        self.nwd_gain = float(nwd.get("gain", 0.0))
+        self.nwd_constant = float(nwd.get("constant", 32.0))
         self.hyp = h
         self.stride = m.stride  # model strides
         self.nc = m.nc  # number of classes
@@ -183,7 +222,7 @@ class v8DetectionLoss:
         self.use_dfl = m.reg_max > 1
 
         self.assigner = TaskAlignedAssigner(topk=tal_topk, num_classes=self.nc, alpha=0.5, beta=6.0)
-        self.bbox_loss = BboxLoss(m.reg_max).to(device)
+        self.bbox_loss = BboxLoss(m.reg_max, self.nwd_gain, self.nwd_constant).to(device)
         self.proj = torch.arange(m.reg_max, dtype=torch.float, device=device)
 
         if self.hierarchy_gain or self.rate_consistency_gain:
@@ -196,6 +235,10 @@ class v8DetectionLoss:
             raise ValueError("fertility_rate_consistency gain must be non-negative")
         if self.rate_consistency_beta <= 0.0:
             raise ValueError("fertility_rate_consistency beta must be positive")
+        if not 0.0 <= self.nwd_gain <= 1.0:
+            raise ValueError("tiny_object_nwd gain must lie in [0, 1]")
+        if self.nwd_constant <= 0.0:
+            raise ValueError("tiny_object_nwd constant must be positive")
 
     @staticmethod
     def logical_or_logits(logits):
@@ -350,7 +393,14 @@ class v8DetectionLoss:
         if fg_mask.sum():
             target_bboxes /= stride_tensor
             loss[0], loss[2] = self.bbox_loss(
-                pred_distri, pred_bboxes, anchor_points, target_bboxes, target_scores, target_scores_sum, fg_mask
+                pred_distri,
+                pred_bboxes,
+                anchor_points,
+                target_bboxes,
+                target_scores,
+                target_scores_sum,
+                fg_mask,
+                stride_tensor,
             )
 
         loss[0] *= self.hyp.box  # box gain

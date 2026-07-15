@@ -2,10 +2,20 @@ import unittest
 
 import torch
 
-from ultralytics.utils.loss import v8DetectionLoss
+from ultralytics.utils.loss import BboxLoss, v8DetectionLoss
 
 
 class HierarchyLossTest(unittest.TestCase):
+    def test_nwd_is_one_for_identical_boxes_and_smooth_for_disjoint_tiny_boxes(self) -> None:
+        identical = torch.tensor([[0.0, 0.0, 2.0, 2.0]])
+        shifted = torch.tensor([[2.0, 0.0, 4.0, 2.0]])
+        self.assertAlmostEqual(
+            float(BboxLoss.normalized_wasserstein_similarity(identical, identical)), 1.0, places=6
+        )
+        similarity = BboxLoss.normalized_wasserstein_similarity(identical, shifted, constant=32.0)
+        self.assertGreater(float(similarity), 0.0)
+        self.assertLess(float(similarity), 1.0)
+
     def test_sterile_logit_is_probability_of_logical_or(self) -> None:
         logits = torch.zeros(1, 3)
         probability = v8DetectionLoss.logical_or_logits(logits).sigmoid()
