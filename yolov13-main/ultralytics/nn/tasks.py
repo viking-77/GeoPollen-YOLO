@@ -42,6 +42,7 @@ from ultralytics.nn.modules import (
     Conv,
     Conv2,
     DSConv,
+    DPD,
     ConvTranspose,
     CFHDetect,
     Detect,
@@ -1004,7 +1005,8 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             C2fCIB,
             A2C2f,
             DSC3k2,
-            DSConv
+            DSConv,
+            DPD,
         }:
             c1, c2 = ch[f], args[0]
             if c2 != nc:  # if c2 not equal to number of classes (i.e. for Classify() output)

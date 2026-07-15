@@ -22,7 +22,8 @@ __all__ = (
     "Concat",
     "RepConv",
     "Index",
-    "DSConv"
+    "DSConv",
+    "DPD",
 )
 
 
@@ -99,6 +100,37 @@ class DSConv(nn.Module):
         x = self.dw(x)
         x = self.pw(x)
         return self.act(self.bn(x))
+
+
+class DPD(nn.Module):
+    """Dual-path detail-preserving stride-2 downsampling."""
+
+    def __init__(self, c1, c2):
+        """Build detail and context paths with channel-wise gated fusion."""
+        super().__init__()
+        self.detail = nn.Sequential(
+            nn.PixelUnshuffle(2),
+            Conv(c1 * 4, c2, 1, 1),
+            Conv(c2, c2, 3, 1, g=c2),
+        )
+        self.context = nn.Sequential(nn.AvgPool2d(2, 2), Conv(c1, c2, 1, 1))
+        self.pool = nn.AdaptiveAvgPool2d(1)
+        self.gate = nn.Conv2d(c2 * 2, c2, 1, groups=c2, bias=True)
+        nn.init.zeros_(self.gate.weight)
+        nn.init.zeros_(self.gate.bias)
+
+    def forward(self, x):
+        """Downsample while adaptively blending local detail and smooth context."""
+        if x.shape[-2] % 2 or x.shape[-1] % 2:
+            raise ValueError(f"DPD requires even spatial dimensions, got {tuple(x.shape[-2:])}")
+        detail = self.detail(x)
+        context = self.context(x)
+        batch, channels = detail.shape[:2]
+        gate_input = torch.stack((self.pool(detail), self.pool(context)), dim=2).reshape(
+            batch, channels * 2, 1, 1
+        )
+        alpha = self.gate(gate_input).sigmoid()
+        return alpha * detail + (1.0 - alpha) * context
 
 class LightConv(nn.Module):
     """

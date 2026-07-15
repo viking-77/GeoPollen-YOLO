@@ -70,6 +70,7 @@ from .conv import (
     Conv,
     Conv2,
     DSConv,
+    DPD,
     ConvTranspose,
     DWConv,
     DWConvTranspose2d,
@@ -172,5 +173,6 @@ __all__ = (
     "DownsampleConv",
     "FullPAD_Tunnel",
     "DSC3k2",
-    "DSConv"
+    "DSConv",
+    "DPD",
 )
