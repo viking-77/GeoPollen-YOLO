@@ -43,6 +43,7 @@ from ultralytics.nn.modules import (
     Conv2,
     DSConv,
     DPD,
+    SMDG,
     ConvTranspose,
     CFHDetect,
     Detect,
@@ -1059,6 +1060,9 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             c2 = args[1] if args[3] else args[1] * 4
         elif m is nn.BatchNorm2d:
             args = [ch[f]]
+        elif m is SMDG:
+            c2 = ch[f]
+            args = [c2, *args]
         elif m is Concat:
             c2 = sum(ch[x] for x in f)
         elif m in {Detect, CFHDetect, WorldDetect, Segment, Pose, OBB, ImagePoolingAttn, v10Detect}:

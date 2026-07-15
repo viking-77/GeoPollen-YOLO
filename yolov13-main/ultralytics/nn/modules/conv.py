@@ -24,6 +24,7 @@ __all__ = (
     "Index",
     "DSConv",
     "DPD",
+    "SMDG",
 )
 
 
@@ -131,6 +132,43 @@ class DPD(nn.Module):
         )
         alpha = self.gate(gate_input).sigmoid()
         return alpha * detail + (1.0 - alpha) * context
+
+
+class SMDG(nn.Module):
+    """Staining-morphology dual-gated enhancement for shallow pollen features."""
+
+    def __init__(self, channels, eps=1e-6, layer_scale=1e-2):
+        """Build lightweight staining statistics and morphology branches."""
+        super().__init__()
+        self.eps = eps
+        self.stain_projection = nn.Conv2d(channels * 2, channels, 1, groups=channels, bias=True)
+        self.local_morphology = Conv(channels, channels, 3, 1, g=channels)
+        self.context_morphology = Conv(channels, channels, 3, 1, g=channels, d=2)
+        self.stain_to_morph_gate = nn.Conv2d(channels, channels, 1, groups=channels, bias=True)
+        self.morph_to_stain_gate = nn.Conv2d(channels, channels, 1, groups=channels, bias=True)
+        self.stain_scale = nn.Parameter(torch.full((1, channels, 1, 1), float(layer_scale)))
+        self.morph_scale = nn.Parameter(torch.full((1, channels, 1, 1), float(layer_scale)))
+
+    @staticmethod
+    def channel_mean_std(x, eps=1e-6):
+        """Return per-channel spatial mean and population standard deviation."""
+        values = x.float()
+        mean = values.mean(dim=(2, 3), keepdim=True)
+        variance = (values - mean).square().mean(dim=(2, 3), keepdim=True)
+        return mean.to(x.dtype), (variance + eps).sqrt().to(x.dtype)
+
+    def forward(self, x):
+        """Enhance staining and morphology evidence through reciprocal gates."""
+        mean, std = self.channel_mean_std(x, self.eps)
+        batch, channels = mean.shape[:2]
+        statistics = torch.stack((mean, std), dim=2).reshape(batch, channels * 2, 1, 1)
+        stain = x * self.stain_projection(statistics).sigmoid()
+
+        high_frequency = x - nn.functional.avg_pool2d(x, 3, 1, 1)
+        morphology = self.local_morphology(high_frequency) + self.context_morphology(x)
+        stain_gate = self.stain_to_morph_gate(stain).sigmoid()
+        morphology_gate = self.morph_to_stain_gate(morphology).sigmoid()
+        return x + self.stain_scale * morphology_gate * stain + self.morph_scale * stain_gate * morphology
 
 class LightConv(nn.Module):
     """

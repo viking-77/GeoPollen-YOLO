@@ -71,6 +71,7 @@ from .conv import (
     Conv2,
     DSConv,
     DPD,
+    SMDG,
     ConvTranspose,
     DWConv,
     DWConvTranspose2d,
@@ -175,4 +176,5 @@ __all__ = (
     "DSC3k2",
     "DSConv",
     "DPD",
+    "SMDG",
 )
