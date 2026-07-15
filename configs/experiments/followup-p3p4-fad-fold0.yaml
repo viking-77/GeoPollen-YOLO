@@ -1,0 +1,47 @@
+model: configs/models/yolov13n-p3p4-fad.yaml
+pretrained: artifacts/pretrained/yolov13n.pt
+pretrained_remap:
+  - {source: model.32.cv2.0., target: model.28.cv2.0.}
+  - {source: model.32.cv2.1., target: model.28.cv2.1.}
+  - {source: model.32.cv3.0., target: model.28.cv3.0.}
+  - {source: model.32.cv3.1., target: model.28.cv3.1.}
+  - {source: model.32.dfl., target: model.28.dfl.}
+train:
+  data: configs/data/pollen-fold0.yaml
+  project: runs/train
+  name: research-p3p4-fad-seed42
+  epochs: 300
+  patience: 80
+  imgsz: 960
+  batch: 16
+  device: 0
+  workers: 4
+  cache: disk
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 5
+  cos_lr: true
+  amp: true
+  deterministic: true
+  seed: 42
+  max_det: 1000
+  close_mosaic: 20
+  mosaic: 1.0
+  mixup: 0.0
+  copy_paste: 0.0
+  degrees: 180.0
+  translate: 0.08
+  scale: 0.30
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.5
+  fliplr: 0.5
+  hsv_h: 0.005
+  hsv_s: 0.15
+  hsv_v: 0.15
+  plots: true
+  save: true
+  val: true
+  verbose: true

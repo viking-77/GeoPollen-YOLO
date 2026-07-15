@@ -16,7 +16,17 @@ from .conv import Conv, DWConv
 from .transformer import MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer
 from .utils import bias_init_with_prob, linear_init
 
-__all__ = "Detect", "CFHDetect", "Segment", "Pose", "Classify", "OBB", "RTDETRDecoder", "v10Detect"
+__all__ = (
+    "Detect",
+    "FertilityAuxDetect",
+    "CFHDetect",
+    "Segment",
+    "Pose",
+    "Classify",
+    "OBB",
+    "RTDETRDecoder",
+    "v10Detect",
+)
 
 
 class Detect(nn.Module):
@@ -171,6 +181,44 @@ class Detect(nn.Module):
         scores, index = scores.flatten(1).topk(min(max_det, anchors))
         i = torch.arange(batch_size)[..., None]  # batch indices
         return torch.cat([boxes[i, index // nc], scores[..., None], (index % nc)[..., None].float()], dim=-1)
+
+
+class FertilityAuxDetect(Detect):
+    """Four-class detector with a training-only fertile-versus-sterile assistant head."""
+
+    aux_nc = 2
+
+    def __init__(self, nc=4, ch=()):
+        """Initialize the unchanged main detector and a lightweight binary assistant."""
+        if nc != 4:
+            raise ValueError("FertilityAuxDetect requires four pollen classes")
+        super().__init__(nc, ch)
+        c4 = max(16, ch[0] // 2)
+        self.aux_cv3 = nn.ModuleList(
+            nn.Sequential(DWConv(x, x, 3), Conv(x, c4, 1), nn.Conv2d(c4, self.aux_nc, 1)) for x in ch
+        )
+        self.aux_outputs = None
+
+    def forward(self, x):
+        """Compute binary logits only during training and retain the standard inference contract."""
+        if self.training:
+            features = list(x)
+            self.aux_outputs = [self.aux_cv3[i](features[i]) for i in range(self.nl)]
+        else:
+            self.aux_outputs = None
+        return super().forward(x)
+
+    def __getstate__(self):
+        """Drop graph-carrying transient outputs when cloning the module for EMA."""
+        state = self.__dict__.copy()
+        state["aux_outputs"] = None
+        return state
+
+    def bias_init(self):
+        """Initialize the standard head and low-prior binary assistant logits."""
+        super().bias_init()
+        for branch, stride in zip(self.aux_cv3, self.stride):
+            branch[-1].bias.data[:] = math.log(5 / self.aux_nc / (640 / stride) ** 2)
 
 
 class CFHDetect(Detect):

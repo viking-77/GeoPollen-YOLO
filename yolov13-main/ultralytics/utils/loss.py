@@ -212,7 +212,13 @@ class v8DetectionLoss:
         nwd = nwd if isinstance(nwd, dict) else {}
         self.nwd_gain = float(nwd.get("gain", 0.0))
         self.nwd_constant = float(nwd.get("constant", 32.0))
+        auxiliary = model.yaml.get("fertility_aux_distillation", {})
+        auxiliary = auxiliary if isinstance(auxiliary, dict) else {}
+        self.auxiliary_gain = float(auxiliary.get("aux_gain", 0.0))
+        self.distillation_gain = float(auxiliary.get("kd_gain", 0.0))
+        self.distillation_temperature = float(auxiliary.get("temperature", 2.0))
         self.hyp = h
+        self.head = m
         self.stride = m.stride  # model strides
         self.nc = m.nc  # number of classes
         self.no = m.nc + m.reg_max * 4
@@ -239,6 +245,12 @@ class v8DetectionLoss:
             raise ValueError("tiny_object_nwd gain must lie in [0, 1]")
         if self.nwd_constant <= 0.0:
             raise ValueError("tiny_object_nwd constant must be positive")
+        if self.auxiliary_gain < 0.0 or self.distillation_gain < 0.0:
+            raise ValueError("fertility auxiliary and distillation gains must be non-negative")
+        if self.distillation_temperature <= 0.0:
+            raise ValueError("fertility distillation temperature must be positive")
+        if (self.auxiliary_gain or self.distillation_gain) and not hasattr(m, "aux_cv3"):
+            raise ValueError("fertility_aux_distillation requires a FertilityAuxDetect head")
 
     @staticmethod
     def logical_or_logits(logits):
@@ -313,6 +325,39 @@ class v8DetectionLoss:
         if not image_losses:
             return pred_scores.sum() * 0.0
         return torch.stack(image_losses).mean()
+
+    def fertility_auxiliary_losses(self, pred_scores, target_scores, target_scores_sum, fg_mask):
+        """Supervise the training-only binary head and distill it into four-class group logits."""
+        auxiliary_outputs = self.head.aux_outputs
+        if auxiliary_outputs is None:
+            raise RuntimeError("binary auxiliary outputs are unavailable during training")
+        batch_size = pred_scores.shape[0]
+        auxiliary_scores = torch.cat(
+            [output.view(batch_size, 2, -1) for output in auxiliary_outputs], dim=2
+        ).permute(0, 2, 1).contiguous()
+        if auxiliary_scores.shape[:2] != pred_scores.shape[:2]:
+            raise RuntimeError("binary auxiliary and main detection grids are not aligned")
+
+        fertile_targets = target_scores[..., self.hierarchy_fertile_class]
+        sterile_targets = target_scores[..., self.hierarchy_sterile_classes].amax(dim=-1)
+        auxiliary_targets = torch.stack((fertile_targets, sterile_targets), dim=-1).to(auxiliary_scores.dtype)
+        auxiliary_loss = self.bce(auxiliary_scores, auxiliary_targets).sum() / target_scores_sum
+
+        if not fg_mask.any():
+            return auxiliary_loss, pred_scores.sum() * 0.0
+        temperature = self.distillation_temperature
+        fertile_logits = pred_scores[..., self.hierarchy_fertile_class]
+        sterile_logits = self.logical_or_logits(pred_scores[..., self.hierarchy_sterile_classes])
+        student_group_logits = torch.stack((fertile_logits, sterile_logits), dim=-1).float()
+        teacher_probabilities = F.softmax(auxiliary_scores.float() / temperature, dim=-1).detach()
+        student_log_probabilities = F.log_softmax(student_group_logits / temperature, dim=-1)
+        teacher_log_probabilities = teacher_probabilities.clamp_min(torch.finfo(torch.float32).tiny).log()
+        kl_per_anchor = (
+            teacher_probabilities * (teacher_log_probabilities - student_log_probabilities)
+        ).sum(dim=-1) * (temperature**2)
+        quality = target_scores.sum(dim=-1).float()
+        distillation_loss = (kl_per_anchor[fg_mask] * quality[fg_mask]).sum() / quality[fg_mask].sum().clamp_min(1.0)
+        return auxiliary_loss, distillation_loss
 
     def preprocess(self, targets, batch_size, scale_tensor):
         """Preprocesses the target counts and matches with the input batch size to output a tensor."""
@@ -390,6 +435,11 @@ class v8DetectionLoss:
             loss[1] += self.rate_consistency_gain * self.fertility_rate_consistency_loss(
                 pred_scores, target_scores, fg_mask, target_gt_idx, gt_labels, mask_gt
             )
+        if (self.auxiliary_gain or self.distillation_gain) and self.head.aux_outputs is not None:
+            auxiliary_loss, distillation_loss = self.fertility_auxiliary_losses(
+                pred_scores, target_scores, target_scores_sum, fg_mask
+            )
+            loss[1] += self.auxiliary_gain * auxiliary_loss + self.distillation_gain * distillation_loss
 
         # Bbox loss
         if fg_mask.sum():
