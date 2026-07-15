@@ -1,0 +1,9 @@
+path: /home/a100/mystudy/enyolov13/single_dataset_numbered
+# Frozen external test set. Never pass this file to a training command.
+train: images
+val: images
+names:
+  0: fertile
+  1: typical
+  2: stain
+  3: circle
