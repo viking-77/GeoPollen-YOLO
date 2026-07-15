@@ -32,8 +32,7 @@ python scripts/evaluate_application.py \
 
 python scripts/summarize_experiments.py
 python scripts/summarize_replicates.py
-python scripts/compare_final.py \
-    --baseline followup-p3p4-remap-hier-fold0 \
-    --final research-p3p4-frc \
+python scripts/compare_pollenhier_screening.py \
+    --candidates "$experiment" \
     --output reports/pollenhier-frc-screening
 echo "FRC seed-42 screening complete"

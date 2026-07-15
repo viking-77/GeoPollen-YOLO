@@ -32,4 +32,7 @@ python scripts/evaluate_application.py \
 
 python scripts/summarize_experiments.py
 python scripts/summarize_replicates.py
+python scripts/compare_pollenhier_screening.py \
+    --candidates "$experiment" \
+    --output reports/pollenhier-nwd-screening
 echo "NWD seed-42 screening complete"

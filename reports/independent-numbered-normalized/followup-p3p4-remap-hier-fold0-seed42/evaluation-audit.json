@@ -1,0 +1,12 @@
+{
+  "manifest": "/home/a100/mystudy/enyolov13/artifacts/models/current.json",
+  "weights_sha256_verified": "ba03d59debcdce3507b15a0446b97ec12c0aa9318ac01c439ae90cb2fe401b78",
+  "data": "/home/a100/mystudy/enyolov13/configs/data/pollen-independent-numbered.yaml",
+  "confidence_frozen_from_validation": 0.45,
+  "imgsz": 960,
+  "iou": 0.7,
+  "agnostic_nms": true,
+  "max_det": 1000,
+  "detection_report": "/home/a100/mystudy/enyolov13/reports/independent-numbered-normalized/followup-p3p4-remap-hier-fold0-seed42/detection.json",
+  "application_report": "/home/a100/mystudy/enyolov13/reports/independent-numbered-normalized/followup-p3p4-remap-hier-fold0-seed42/application/summary.json"
+}

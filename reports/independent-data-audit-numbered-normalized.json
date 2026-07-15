@@ -1,0 +1,23 @@
+{
+  "reference_images": "dataset/images",
+  "candidate_root": "single_dataset_numbered",
+  "reference_image_count": 100,
+  "candidate_image_count": 30,
+  "candidate_dimensions": {
+    "1280x960": 30
+  },
+  "exact_cross_set_duplicate_count": 0,
+  "exact_cross_set_duplicates": [],
+  "missing_label_count": 0,
+  "missing_labels": [],
+  "invalid_label_count": 0,
+  "invalid_labels": [],
+  "orphan_label_count": 0,
+  "orphan_labels": [],
+  "novel_labelled_image_count": 30,
+  "eligible_for_labelled_independent_evaluation": true,
+  "notes": [
+    "Exact duplicates are detected by SHA-256 and must not enter independent metrics.",
+    "This audit does not establish biological-material independence or detect near-duplicate fields of view."
+  ]
+}

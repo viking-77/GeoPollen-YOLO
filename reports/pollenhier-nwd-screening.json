@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "experiment": "followup-p3p4-remap-hier-fold0-seed42",
+    "parameters": 1743966,
+    "gflops": 12.694579200000002,
+    "map50": 0.8993528667042465,
+    "map50_95": 0.5981658024310235,
+    "circle_recall": 0.616822429906542,
+    "circle_f1": 0.6666666666666666,
+    "binary_macro_f1": 0.9320609964273061,
+    "sterile_nmae": 6.918918918918919,
+    "total_nmae": 3.189269746646796,
+    "fertility_mae_pp": 2.1395554414485405,
+    "fertility_r2": 0.9920892885363606,
+    "threshold": 0.45
+  },
+  "candidates": [
+    {
+      "experiment": "research-p3p4-nwd-seed42",
+      "parameters": 1743966,
+      "gflops": 12.694579200000002,
+      "map50": 0.896668471949129,
+      "map50_95": 0.594092835805619,
+      "circle_recall": 0.6448598130841121,
+      "circle_f1": 0.673170731707317,
+      "binary_macro_f1": 0.9344906802974076,
+      "sterile_nmae": 7.405405405405405,
+      "total_nmae": 3.1296572280178836,
+      "fertility_mae_pp": 2.2538905886725145,
+      "fertility_r2": 0.9914349441632915,
+      "threshold": 0.47,
+      "delta": {
+        "parameters": 0,
+        "gflops": 0.0,
+        "map50": -0.002684394755117503,
+        "map50_95": -0.004072966625404462,
+        "circle_recall": 0.028037383177570097,
+        "circle_f1": 0.006504065040650375,
+        "binary_macro_f1": 0.002429683870101451,
+        "sterile_nmae": 0.48648648648648596,
+        "total_nmae": -0.05961251862891226,
+        "fertility_mae_pp": 0.11433514722397398,
+        "fertility_r2": -0.0006543443730691045
+      },
+      "guardrails": {
+        "fertility_mae_improved": false,
+        "binary_macro_f1_improved": true,
+        "total_count_nmae_preserved": true,
+        "map50_95_preserved": true,
+        "parameters_within_budget": true,
+        "gflops_within_budget": true
+      },
+      "admit_to_combination": false
+    }
+  ]
+}
