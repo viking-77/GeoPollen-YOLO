@@ -1,0 +1,12 @@
+{
+  "manifest": "/home/a100/mystudy/enyolov13/artifacts/models/fad-candidate/current.json",
+  "weights_sha256_verified": "9b1f301b48b9bf6fea98cf1326a0e4f7ae2aea6d3cbadd9728e743bed4d87b83",
+  "data": "/home/a100/mystudy/enyolov13/configs/data/pollen-independent-numbered.yaml",
+  "confidence_frozen_from_validation": 0.47,
+  "imgsz": 960,
+  "iou": 0.7,
+  "agnostic_nms": true,
+  "max_det": 1000,
+  "detection_report": "/home/a100/mystudy/enyolov13/reports/independent-fad-numbered-normalized/research-p3p4-fad-seed42/detection.json",
+  "application_report": "/home/a100/mystudy/enyolov13/reports/independent-fad-numbered-normalized/research-p3p4-fad-seed42/application/summary.json"
+}

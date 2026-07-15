@@ -1,0 +1,135 @@
+{
+  "threshold": 0.48,
+  "image_count": 20,
+  "count_metrics": {
+    "fertile": {
+      "mae": 4.55,
+      "rmse": 6.674578638386096,
+      "bias": 3.25,
+      "normalized_mae_percent": 6.046511627906977,
+      "r2": 0.9904842004085066,
+      "pearson_r": 0.9983926940625346
+    },
+    "typical": {
+      "mae": 4.75,
+      "rmse": 6.88839603971781,
+      "bias": 0.85,
+      "normalized_mae_percent": 7.673667205169629,
+      "r2": 0.990472442367814,
+      "pearson_r": 0.9955842531429646
+    },
+    "stain": {
+      "mae": 4.0,
+      "rmse": 6.534523701081817,
+      "bias": -1.4,
+      "normalized_mae_percent": 15.841584158415841,
+      "r2": 0.9607243460764587,
+      "pearson_r": 0.9871709524309271
+    },
+    "circle": {
+      "mae": 2.1,
+      "rmse": 3.7682887362833544,
+      "bias": -0.1,
+      "normalized_mae_percent": 39.25233644859813,
+      "r2": 0.8112392409690605,
+      "pearson_r": 0.9088537863266228
+    },
+    "sterile": {
+      "mae": 5.25,
+      "rmse": 9.156964562561111,
+      "bias": -0.65,
+      "normalized_mae_percent": 5.675675675675675,
+      "r2": 0.9838580820282796,
+      "pearson_r": 0.9925363254720763
+    },
+    "total": {
+      "mae": 4.0,
+      "rmse": 5.648008498577175,
+      "bias": 2.6,
+      "normalized_mae_percent": 2.384500745156483,
+      "r2": 0.9944375543548152,
+      "pearson_r": 0.9978269236878369
+    }
+  },
+  "fertility_rate_percentage_point_metrics": {
+    "mae": 2.071136235386392,
+    "rmse": 3.1516808368036666,
+    "bias": 1.1037957954335775,
+    "normalized_mae_percent": 4.9208917174367395,
+    "r2": 0.9920509166022106,
+    "pearson_r": 0.9973892318744807
+  },
+  "four_class_detection_at_iou": {
+    "per_class": {
+      "fertile": {
+        "tp": 1450,
+        "fp": 120,
+        "fn": 55,
+        "precision": 0.9235668789808917,
+        "recall": 0.9634551495016611,
+        "f1": 0.943089430894309
+      },
+      "typical": {
+        "tp": 1118,
+        "fp": 137,
+        "fn": 120,
+        "precision": 0.8908366533864542,
+        "recall": 0.9030694668820679,
+        "f1": 0.896911351784998
+      },
+      "stain": {
+        "tp": 410,
+        "fp": 67,
+        "fn": 95,
+        "precision": 0.859538784067086,
+        "recall": 0.8118811881188119,
+        "f1": 0.8350305498981672
+      },
+      "circle": {
+        "tp": 67,
+        "fp": 38,
+        "fn": 40,
+        "precision": 0.638095238095238,
+        "recall": 0.6261682242990654,
+        "f1": 0.6320754716981132
+      }
+    },
+    "micro_precision": 0.8937481655415321,
+    "micro_recall": 0.9076005961251863,
+    "micro_f1": 0.9006211180124223,
+    "macro_f1": 0.8267767010688969
+  },
+  "binary_detection_at_iou": {
+    "per_class": {
+      "fertile": {
+        "tp": 1450,
+        "fp": 120,
+        "fn": 55,
+        "precision": 0.9235668789808917,
+        "recall": 0.9634551495016611,
+        "f1": 0.943089430894309
+      },
+      "sterile": {
+        "tp": 1701,
+        "fp": 136,
+        "fn": 149,
+        "precision": 0.9259662493195427,
+        "recall": 0.9194594594594595,
+        "f1": 0.9227013832384052
+      }
+    },
+    "micro_precision": 0.9248605811564427,
+    "micro_recall": 0.9391952309985097,
+    "micro_f1": 0.9319727891156463,
+    "macro_f1": 0.9328954070663571
+  },
+  "threshold_selection_objective": 7.932229887177718,
+  "weights": "/home/a100/mystudy/enyolov13/runs/train/research-p3p4-fad-seed20260714/weights/best-clean.pt",
+  "data": "/home/a100/mystudy/enyolov13/configs/data/pollen-fold0.yaml",
+  "split": "val",
+  "imgsz": 960,
+  "nms_iou": 0.7,
+  "agnostic_nms": true,
+  "match_iou": 0.5,
+  "max_det": 1000
+}

@@ -1,0 +1,183 @@
+{
+  "baseline": "followup-p3p4-remap-hier-fold0",
+  "final": "research-p3p4-fad",
+  "paired_seeds": [
+    "42",
+    "3407",
+    "20260714"
+  ],
+  "runs": 3,
+  "metrics": [
+    {
+      "metric": "Parameters",
+      "key": "parameters",
+      "lower_is_better": true,
+      "baseline_mean": 1743966.0,
+      "baseline_std": 0.0,
+      "final_mean": 1743966.0,
+      "final_std": 0.0,
+      "paired_final_minus_baseline_by_seed": {
+        "42": 0.0,
+        "3407": 0.0,
+        "20260714": 0.0
+      },
+      "paired_delta_mean": 0.0,
+      "paired_delta_std": 0.0,
+      "relative_improvement_percent": 0.0
+    },
+    {
+      "metric": "GFLOPs at 960",
+      "key": "gflops",
+      "lower_is_better": true,
+      "baseline_mean": 12.694579200000002,
+      "baseline_std": 0.0,
+      "final_mean": 12.694579200000002,
+      "final_std": 0.0,
+      "paired_final_minus_baseline_by_seed": {
+        "42": 0.0,
+        "3407": 0.0,
+        "20260714": 0.0
+      },
+      "paired_delta_mean": 0.0,
+      "paired_delta_std": 0.0,
+      "relative_improvement_percent": 0.0
+    },
+    {
+      "metric": "mAP50",
+      "key": "map50",
+      "lower_is_better": false,
+      "baseline_mean": 0.9024702563117358,
+      "baseline_std": 0.0063517620922566255,
+      "final_mean": 0.892667308390934,
+      "final_std": 0.008311148821535075,
+      "paired_final_minus_baseline_by_seed": {
+        "42": 0.0015032754889737765,
+        "3407": -0.005372727494770579,
+        "20260714": -0.025539391756608465
+      },
+      "paired_delta_mean": -0.009802947920801755,
+      "paired_delta_std": 0.014055127274636809,
+      "relative_improvement_percent": -1.0862350146435902
+    },
+    {
+      "metric": "mAP50-95",
+      "key": "map50_95",
+      "lower_is_better": false,
+      "baseline_mean": 0.6005183041710829,
+      "baseline_std": 0.0030399255968516104,
+      "final_mean": 0.5910052819130818,
+      "final_std": 0.0054901032858580045,
+      "paired_final_minus_baseline_by_seed": {
+        "42": -0.0014091835596340418,
+        "3407": -0.008999447861089416,
+        "20260714": -0.018130435353280072
+      },
+      "paired_delta_mean": -0.009513022258001177,
+      "paired_delta_std": 0.008372447932504573,
+      "relative_improvement_percent": -1.584135269803686
+    },
+    {
+      "metric": "Binary macro-F1",
+      "key": "binary_macro_f1",
+      "lower_is_better": false,
+      "baseline_mean": 0.9320583471961714,
+      "baseline_std": 0.00016528067025049754,
+      "final_mean": 0.9341374273740106,
+      "final_std": 0.0024207201227106675,
+      "paired_final_minus_baseline_by_seed": {
+        "42": 0.0005288182474219028,
+        "3407": 0.004704773054739708,
+        "20260714": 0.0010036492313560963
+      },
+      "paired_delta_mean": 0.0020790801778392356,
+      "paired_delta_std": 0.0022862771985654733,
+      "relative_improvement_percent": 0.22306330758085172
+    },
+    {
+      "metric": "Fertile count NMAE (%)",
+      "key": "fertile_count_nmae_percent",
+      "lower_is_better": true,
+      "baseline_mean": 6.688815060908084,
+      "baseline_std": 0.38933324100214717,
+      "final_mean": 6.2236987818383165,
+      "final_std": 0.25155740180732106,
+      "paired_final_minus_baseline_by_seed": {
+        "42": -0.8637873754152823,
+        "3407": -0.3322259136212624,
+        "20260714": -0.19933554817275745
+      },
+      "paired_delta_mean": -0.4651162790697674,
+      "paired_delta_std": 0.3515948586132346,
+      "relative_improvement_percent": 6.95364238410596
+    },
+    {
+      "metric": "Sterile count NMAE (%)",
+      "key": "sterile_count_nmae_percent",
+      "lower_is_better": true,
+      "baseline_mean": 6.918918918918919,
+      "baseline_std": 0.054054054054053946,
+      "final_mean": 6.36036036036036,
+      "final_std": 0.6147287246570085,
+      "paired_final_minus_baseline_by_seed": {
+        "42": -0.37837837837837895,
+        "3407": 0.0,
+        "20260714": -1.2972972972972974
+      },
+      "paired_delta_mean": -0.5585585585585587,
+      "paired_delta_std": 0.6671534623990493,
+      "relative_improvement_percent": 8.072916666666673
+    },
+    {
+      "metric": "Total count NMAE (%)",
+      "key": "total_count_nmae_percent",
+      "lower_is_better": true,
+      "baseline_mean": 3.0402384500745154,
+      "baseline_std": 0.1490312965722802,
+      "final_mean": 2.7819175360158965,
+      "final_std": 0.3555992085081626,
+      "paired_final_minus_baseline_by_seed": {
+        "42": -0.2980625931445604,
+        "3407": 0.02980625931445635,
+        "20260714": -0.5067064083457526
+      },
+      "paired_delta_mean": -0.2583209140586189,
+      "paired_delta_std": 0.27045519302168325,
+      "relative_improvement_percent": 8.496732026143789
+    },
+    {
+      "metric": "Fertility-rate MAE (pp)",
+      "key": "fertility_rate_mae_pp",
+      "lower_is_better": true,
+      "baseline_mean": 2.215963791587059,
+      "baseline_std": 0.09955537068402448,
+      "final_mean": 2.1338955630586995,
+      "final_std": 0.1318379568918705,
+      "paired_final_minus_baseline_by_seed": {
+        "42": -0.09439348180594598,
+        "3407": 0.10560194219813734,
+        "20260714": -0.25741314597726905
+      },
+      "paired_delta_mean": -0.08206822852835922,
+      "paired_delta_std": 0.18182112765577332,
+      "relative_improvement_percent": 3.7035004290202163
+    },
+    {
+      "metric": "Fertility-rate R2",
+      "key": "fertility_rate_r2",
+      "lower_is_better": false,
+      "baseline_mean": 0.9914068774334458,
+      "baseline_std": 0.0008652389343464353,
+      "final_mean": 0.9917309451049577,
+      "final_std": 0.0010198470845855087,
+      "paired_final_minus_baseline_by_seed": {
+        "42": 0.00046315019145393155,
+        "3407": -0.0011081529152995317,
+        "20260714": 0.001617205738381422
+      },
+      "paired_delta_mean": 0.0003240676715119406,
+      "paired_delta_std": 0.0013679922910285263,
+      "relative_improvement_percent": 0.03268765618722426
+    }
+  ],
+  "note": "Positive relative improvement always denotes a favorable change; paired delta is final minus baseline."
+}

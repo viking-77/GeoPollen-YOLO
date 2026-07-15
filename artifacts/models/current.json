@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "experiment": "followup-p3p4-remap-hier-fold0-seed42",
-  "weights": "followup-p3p4-remap-hier-fold0-seed42.pt",
-  "weights_sha256": "ba03d59debcdce3507b15a0446b97ec12c0aa9318ac01c439ae90cb2fe401b78",
+  "experiment": "research-p3p4-fad-seed42",
+  "weights": "research-p3p4-fad-seed42.pt",
+  "weights_sha256": "9b1f301b48b9bf6fea98cf1326a0e4f7ae2aea6d3cbadd9728e743bed4d87b83",
   "imgsz": 960,
-  "confidence": 0.45,
+  "confidence": 0.47,
   "iou": 0.7,
   "agnostic_nms": true,
   "max_det": 1000,
@@ -17,10 +17,10 @@
     "circle"
   ],
   "validation": {
-    "map50": 0.8993528667042465,
-    "map50_95": 0.5981658024310235,
-    "binary_macro_f1": 0.9320609964273061,
-    "fertility_rate_mae_pp": 2.1395554414485405,
+    "map50": 0.9008561421932203,
+    "map50_95": 0.5967566188713894,
+    "binary_macro_f1": 0.932589814674728,
+    "fertility_rate_mae_pp": 2.0451619596425945,
     "parameters": 1743966,
     "gflops_at_imgsz": 12.694579200000002
   }
