@@ -275,27 +275,29 @@ class v8DetectionLoss:
         ).clamp_min(torch.finfo(probabilities.dtype).eps)
 
         image_losses = []
+        padded_ground_truth_count = gt_labels.shape[1]
         for batch_index in range(pred_scores.shape[0]):
             positive = fg_mask[batch_index]
-            ground_truth_count = int(mask_gt[batch_index].sum().item())
-            if ground_truth_count == 0 or not positive.any():
+            if padded_ground_truth_count == 0 or not positive.any():
                 continue
 
             gt_indices = target_gt_idx[batch_index, positive].long()
             quality = target_scores[batch_index, positive].sum(dim=-1).float()
-            pooled_numerator = torch.zeros(ground_truth_count, device=pred_scores.device, dtype=torch.float32)
+            pooled_numerator = torch.zeros(
+                padded_ground_truth_count, device=pred_scores.device, dtype=torch.float32
+            )
             pooled_denominator = torch.zeros_like(pooled_numerator)
             pooled_numerator.scatter_add_(
                 0, gt_indices, quality * anchor_fertile_rate[batch_index, positive]
             )
             pooled_denominator.scatter_add_(0, gt_indices, quality)
-            assigned = pooled_denominator > 0
+            assigned = (pooled_denominator > 0) & mask_gt[batch_index, :, 0]
             if not assigned.any():
                 continue
 
             predicted_per_grain = pooled_numerator[assigned] / pooled_denominator[assigned]
             predicted_rate = predicted_per_grain.mean()
-            fertile_targets = gt_labels[batch_index, :ground_truth_count, 0].long().eq(
+            fertile_targets = gt_labels[batch_index, :, 0].long().eq(
                 self.hierarchy_fertile_class
             )
             target_rate = fertile_targets[assigned].float().mean()
