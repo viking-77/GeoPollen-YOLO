@@ -1,10 +1,12 @@
 {
   "schema_version": 1,
-  "experiment": "research-p3p4-fad-seed42",
-  "weights": "research-p3p4-fad-seed42.pt",
-  "weights_sha256": "9b1f301b48b9bf6fea98cf1326a0e4f7ae2aea6d3cbadd9728e743bed4d87b83",
+  "release": "geopollen-yolo-p3-fad-seed3407",
+  "experiment": "challenge-p3-only-fad-fold0-seed3407-a100-final",
+  "architecture": "P3-only + training-only FAD",
+  "weights": "geopollen-yolo-p3-fad-seed3407.pt",
+  "weights_sha256": "b3b7b5cf5af851fbd233350f9d2985cb033c2537a55c1d4cf710065daa1fb995",
   "imgsz": 960,
-  "confidence": 0.47,
+  "confidence": 0.46,
   "iou": 0.7,
   "agnostic_nms": true,
   "max_det": 1000,
@@ -17,11 +19,15 @@
     "circle"
   ],
   "validation": {
-    "map50": 0.9008561421932203,
-    "map50_95": 0.5967566188713894,
-    "binary_macro_f1": 0.932589814674728,
-    "fertility_rate_mae_pp": 2.0451619596425945,
-    "parameters": 1743966,
-    "gflops_at_imgsz": 12.694579200000002
+    "precision": 0.8357331223471733,
+    "recall": 0.8694248319464919,
+    "map50": 0.9015571927125167,
+    "map50_95": 0.5995212034346646,
+    "binary_macro_f1": 0.934178152534678,
+    "four_class_macro_f1": 0.8449806700428752,
+    "count_mae": 4.75,
+    "fertility_rate_mae_pp": 2.019367422308073,
+    "parameters_fused": 1487257,
+    "gflops_at_imgsz": 10.849536
   }
 }

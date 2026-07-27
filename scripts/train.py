@@ -47,7 +47,12 @@ def remap_state_dict(
     return remapped
 
 
-def load_remapped_pretrained(model: Any, pretrained: str, rules: list[dict[str, str]], yolo_cls: Any) -> None:
+def load_remapped_pretrained(
+    model: Any,
+    pretrained: str,
+    rules: list[dict[str, str]],
+    yolo_cls: Any,
+) -> int:
     """Load only shape-compatible tensors selected by explicit prefix mapping rules."""
     source_model = yolo_cls(pretrained).model
     source_state = source_model.state_dict()
@@ -55,6 +60,7 @@ def load_remapped_pretrained(model: Any, pretrained: str, rules: list[dict[str, 
     remapped = remap_state_dict(source_state, target_state, rules)
     model.model.load_state_dict(remapped, strict=False)
     print(f"Scale-aware remap transferred {len(remapped)} tensors from {len(rules)} rules")
+    return len(remapped)
 
 
 def main() -> None:
@@ -89,7 +95,13 @@ def main() -> None:
         model.load(pretrained)
         remap_rules = config.get("pretrained_remap", [])
         if remap_rules:
-            load_remapped_pretrained(model, pretrained, remap_rules, YOLO)
+            transferred = load_remapped_pretrained(model, pretrained, remap_rules, YOLO)
+            expected = config.get("pretrained_remap_expected")
+            if expected is not None and transferred != int(expected):
+                raise RuntimeError(
+                    f"Expected {expected} remapped tensors, transferred {transferred}. "
+                    "Refusing to train with a silently changed initialization."
+                )
     if args.dry_run:
         model.model.info(imgsz=train_args.get("imgsz", 640))
         return

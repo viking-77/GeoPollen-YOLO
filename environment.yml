@@ -1,0 +1,13 @@
+name: geopollen-yolo
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11.13
+  - pip
+  - pytorch=2.2.2
+  - torchvision=0.17.2
+  - pytorch-cuda=12.1
+  - pip:
+      - -r requirements/enyolov13.txt

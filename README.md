@@ -1,168 +1,141 @@
-# Rice pollen fertility detection with YOLOv13
+# GeoPollen-YOLO
 
-Project root on the A100 server: `/home/a100/mystudy/enyolov13`.
+GeoPollen-YOLO is an auditable four-class detector for rice-pollen fertility phenotyping. The
+published release is the **P3-only detector trained with fertility-aware auxiliary distillation
+(FAD), seed 3407**. FAD is used only during training; the frozen deployment checkpoint contains a
+standard single-scale `Detect` head.
 
-The system detects four pollen classes: `fertile`, `typical`, `stain`, and `circle`.
-Application-level evaluation merges the latter three classes into `sterile` while retaining all
-four outputs. The selected model keeps the YOLOv13 HyperACE backbone, removes the large-object P5
-detection branch, retains P3/P4 detection, remaps compatible pretrained head tensors, and adds a
-fertile-versus-sterile hierarchy loss during training.
+## Frozen release
 
-The current packaged release is `followup-p3p4-remap-hier-fold0-seed42` at 960 pixels with a
-validation-frozen confidence threshold of 0.45. The three-seed paired comparison is in
-`reports/final-comparison.md`, the deployment choice audit is in
-`reports/deployment-selection.json`, and `artifacts/models/current.json` is the backend manifest.
+| Property | Value |
+|---|---|
+| Release | `geopollen-yolo-p3-fad-seed3407` |
+| Base source commit | `b6bacc43f78be784f007d8c30b7ca243f143448a` |
+| Prediction scale | P3 only, stride 8 |
+| Input size | 960 pixels |
+| Confidence / NMS IoU | 0.46 / 0.70 |
+| Classes | fertile, typical sterile, stain sterile, round sterile |
+| Fused parameters | 1,487,257 |
+| GFLOPs at 960 pixels | 10.849536 |
+| Checkpoint SHA-256 | `b3b7b5cf5af851fbd233350f9d2985cb033c2537a55c1d4cf710065daa1fb995` |
 
-## Environment
+The checkpoint is stored at
+`artifacts/models/geopollen-yolo-p3-fad-seed3407.pt`. Its deployment settings and validation
+metrics are frozen in `artifacts/models/current.json`.
 
-The isolated environment is stored inside the project:
+## Repository layout
+
+- `yolov13-main/`: YOLOv13/Ultralytics core at the experiment base commit.
+- `configs/experiments/geopollen-yolo-p3-fad-seed3407.yaml`: portable release training schedule.
+- `configs/models/yolov13n-p3-only-fad.yaml`: training graph with the auxiliary FAD head.
+- `configs/models/yolov13n-p3-only-hier.yaml`: clean P3-only deployment graph.
+- `splits/fold_0/`: portable 80/20 development split manifests.
+- `scripts/run_release.py`: seed-3407 training, FAD stripping, evaluation and provenance capture.
+- `scripts/verify_release.py`: checkpoint hash and architecture verification.
+- `provenance/`: original A100 files, environment locks, hashes and result evidence.
+- `ablation_archive/controls_20260726/`: isolated EMA, NWD, SMDG and related Fig. 9 controls.
+
+The controls archive is not imported or called by the default release workflow.
+
+## Installation
+
+The training environment used Python 3.11.13, PyTorch 2.2.2+cu121, torchvision 0.17.2+cu121 and
+Ultralytics 8.3.63.
 
 ```bash
-source scripts/activate.sh
+conda env create -f environment.yml
+conda activate geopollen-yolo
+python -m pip install --no-deps --editable yolov13-main
+python -m pip check
 ```
 
-## Data audit and split
+The exact A100 package snapshots are retained in `provenance/environment/`. The editable path in
+the historical pip freeze is intentionally not used by the portable installation instructions.
 
-```bash
-python scripts/audit_dataset.py --dataset dataset --output reports/dataset-audit.json
-python scripts/make_splits.py --project /home/a100/mystudy/enyolov13
+## Dataset layout
+
+Images are not distributed in this repository. Place the 100 development images and YOLO labels
+as follows:
+
+```text
+dataset/
+├── images/
+│   ├── 1.jpg
+│   └── ...
+└── labels/
+    ├── 1.txt
+    └── ...
 ```
 
-## Training
+The original data-file hashes are in `provenance/dataset_sha256.txt`. Cached `.npy` files are
+optional; image and label files are the authoritative inputs. Verify a supplied dataset from the
+repository root with:
 
 ```bash
-python scripts/train.py \
-  --config configs/experiments/baseline-yolov13n-fold0.yaml \
-  --epochs 1 \
-  --name smoke-yolov13n-fold0
+sha256sum --check provenance/dataset_sha256.txt
 ```
 
-The full experiment omits the two overrides. Validation and inference use `max_det=1000` because
-individual images contain up to 407 annotated pollen grains.
+The manifest also records deterministic disk-cache files generated on the A100. If those cache
+files are absent, verify the `.jpg` and `.txt` entries or regenerate the cache during training.
 
-The fixed seed-42 ablation queue is:
+## Verify and run inference
 
 ```bash
-nohup bash scripts/run_ablation_queue.sh > reports/ablation-queue.log 2>&1 &
+python scripts/verify_release.py
 ```
 
-Scale-aware pretraining mappings can be audited without training:
+Programmatic inference uses the frozen manifest:
 
-```bash
-python scripts/train.py \
-  --config configs/experiments/ablation-p2p4-remap-fold0.yaml \
-  --dry-run
+```python
+from pathlib import Path
+from pollen_yolo.inference import PollenDetector
+
+detector = PollenDetector.from_manifest(Path("artifacts/models/current.json"))
+prediction = detector.predict("example.jpg")
+print(prediction.counts.to_api_dict())
 ```
 
-After selecting a final architecture, run all fixed seeds with:
+For CPU inference, set `device` to `cpu` and `half` to `false` in a local copy of the manifest.
+
+## Reproduce training
+
+Training requires the dataset layout above and an NVIDIA GPU:
 
 ```bash
-bash scripts/run_replicates.sh CONFIG EXPERIMENT_PREFIX IMGSZ
+python scripts/run_release.py --device 0
 ```
 
-The fixed seeds are 42, 3407 and 20260714. The selection rules and outcome priority are frozen in
-`reports/experiment-protocol.md`.
+The runner:
 
-The complete baseline/final replication queue is:
+1. verifies that commit `b6bacc4` is an ancestor of the checkout;
+2. verifies the pretrained checkpoint hash;
+3. requires exactly 24 explicitly remapped tensors;
+4. trains only seed 3407 with the recorded 300-epoch schedule;
+5. removes the FAD auxiliary head;
+6. regenerates detection and phenotype-level evaluations; and
+7. records source, configuration, split, environment and checkpoint hashes.
 
-```bash
-bash scripts/run_final_replicates.sh
-```
+It refuses to silently reuse an existing run. `--reuse-existing` must be supplied explicitly after
+the run directory has been inspected.
 
-## Evaluation
-
-Export detector metrics and actual-input-size FLOPs:
-
-```bash
-python scripts/evaluate_detection.py \
-  --weights runs/train/EXPERIMENT/weights/best.pt \
-  --data configs/data/pollen-fold0.yaml \
-  --imgsz 960 --batch 16 --max-det 1000 \
-  --output reports/detection/EXPERIMENT.json
-```
-
-Select the application confidence on validation data and export four-class, binary, count and
-fertility-rate outcomes:
+## Tests
 
 ```bash
-python scripts/evaluate_application.py \
-  --weights runs/train/EXPERIMENT/weights/best.pt \
-  --data configs/data/pollen-fold0.yaml \
-  --imgsz 960 --threshold auto --iou 0.7 --match-iou 0.5 --max-det 1000 \
-  --output reports/application/EXPERIMENT
-python scripts/summarize_experiments.py
-python scripts/summarize_replicates.py
-```
-
-For the independent human/ImageJ/model experiment, fill a copy of
-`reports/agreement-input-template.csv` and run:
-
-```bash
-python scripts/analyze_method_agreement.py \
-  --input PATH/independent-method-counts.csv \
-  --output reports/agreement-independent
-```
-
-Place the untouched independent images and YOLO labels in
-`single_dataset/images/` and `single_dataset/labels/`. After packaging the selected model,
-run the blind evaluation from its frozen manifest:
-
-```bash
-python scripts/evaluate_independent.py \
-  --manifest artifacts/models/current.json \
-  --data configs/data/pollen-independent.yaml
-```
-
-This command verifies the packaged weight hash and uses the validation-frozen confidence,
-resolution and NMS settings. It never searches a threshold on the independent set.
-
-## Deployment benchmark
-
-Run FP32 and FP16 separately on the RTX 3070 Laptop GPU. This reports both model-only and
-end-to-end batch-1 latency after warm-up:
-
-```bash
-python scripts/benchmark_inference.py \
-  --weights artifacts/models/SELECTED.pt \
-  --images PATH/independent-images \
-  --imgsz 960 --precision fp16 --device 0 \
-  --conf VALIDATION_THRESHOLD --iou 0.7 --max-det 1000 \
-  --warmup 50 --runs 200 --trials 3 \
-  --output reports/benchmark/selected-rtx3070-fp16.json
-```
-
-Do not use A100 training/validation timing as the deployment FPS result.
-The fixed RTX 3070 Laptop GPU benchmark and raw trial measurements are recorded in
-`reports/rtx3070-benchmark.md` and `reports/benchmark/`.
-
-## Backend
-
-Package the selected model and its frozen validation settings:
-
-```bash
-python scripts/package_model.py \
-  --experiment EXPERIMENT \
-  --weights runs/train/EXPERIMENT/weights/best.pt \
-  --detection-report reports/detection/EXPERIMENT.json \
-  --application-report reports/application/EXPERIMENT/summary.json
-```
-
-Then place the existing frontend at `templates/index.html` and run:
-
-```bash
-export POLLEN_MODEL_MANIFEST=artifacts/models/current.json
-python backend/app.py
-```
-
-The backend keeps all four output classes and additionally returns sterile count, total count and
-fertility percentage. Breeding-line thresholds are intentionally not hard-coded until they have
-been biologically validated.
-
-## Verification
-
-```bash
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
+python scripts/verify_release.py
 git diff --check
 ```
 
-Literature-based positioning is recorded in `reports/literature-positioning.md`.
+The final A100 release audit completed all 35 tests successfully.
+
+## Provenance
+
+The original training command, A100-relative configuration, raw result files and exact source
+hashes are documented in `provenance/README.md`. The deployable checkpoint is a byte-identical copy
+of the frozen A100 artifact. The raw training checkpoint with the FAD auxiliary head is deliberately
+not distributed because it is not the deployment model.
+
+## License
+
+This repository is distributed under the GNU Affero General Public License v3.0. It contains a
+modified Ultralytics/YOLOv13 codebase; upstream copyright and license notices are retained.

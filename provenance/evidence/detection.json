@@ -1,0 +1,57 @@
+{
+  "weights": "/home/a100/mystudy/pollen_insight_a100_final/runs/train/challenge-p3-only-fad-fold0-seed3407-a100-final/weights/best-clean.pt",
+  "data": "/home/a100/mystudy/pollen_insight_a100_final/configs/data/pollen-fold0.yaml",
+  "split": "val",
+  "imgsz": 960,
+  "batch": 16,
+  "max_det": 1000,
+  "complexity": {
+    "layers": 419,
+    "parameters": 1487257,
+    "gradients": 0,
+    "gflops_at_imgsz": 10.849536
+  },
+  "overall": {
+    "precision": 0.8357331223471733,
+    "recall": 0.8694248319464919,
+    "map50": 0.9015571927125167,
+    "map75": 0.7534763157430564,
+    "map50_95": 0.5995212034346646
+  },
+  "per_class": {
+    "fertile": {
+      "class_id": 0,
+      "precision": 0.9322079047830013,
+      "recall": 0.973421926910299,
+      "map50": 0.9771789313608579,
+      "map50_95": 0.7099683460942762
+    },
+    "typical": {
+      "class_id": 1,
+      "precision": 0.8739833496080816,
+      "recall": 0.9410339256865913,
+      "map50": 0.9556632347850892,
+      "map50_95": 0.5838205826009129
+    },
+    "stain": {
+      "class_id": 2,
+      "precision": 0.8534253129138676,
+      "recall": 0.8574257425742574,
+      "map50": 0.9118729147839002,
+      "map50_95": 0.6171711874263321
+    },
+    "circle": {
+      "class_id": 3,
+      "precision": 0.6833159220837429,
+      "recall": 0.7058177326148202,
+      "map50": 0.7615136899202191,
+      "map50_95": 0.4871246976171374
+    }
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.14636516571044922,
+    "inference": 7.833755016326904,
+    "loss": 0.0007271766662597656,
+    "postprocess": 5.271422863006592
+  }
+}

@@ -1,0 +1,16 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.pt binary
+*.jpg binary
+*.png binary
+*.npy binary
+
+# The controls overlay is a byte-preserved A100 archive, not the default source tree.
+ablation_archive/controls_20260726/source_overlay/** whitespace=-trailing-space

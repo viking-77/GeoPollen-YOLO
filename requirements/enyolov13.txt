@@ -21,3 +21,5 @@ pycocotools==2.0.7
 supervision==0.22.0
 scikit-learn>=1.4,<2
 pytest>=8,<9
+Flask==3.1.1
+flask-cors==6.0.2

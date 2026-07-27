@@ -1,0 +1,17 @@
+{
+  "experiment_id": "challenge-p3-only-fad-fold0-seed3407-a100-final",
+  "variant": "p3_only_fad",
+  "seed": 3407,
+  "status": "COMPLETE",
+  "role": "Post-freeze challenge; does not replace frozen P3-only unless all prespecified gates pass",
+  "raw_weights": "/home/a100/mystudy/pollen_insight_a100_final/runs/train/challenge-p3-only-fad-fold0-seed3407-a100-final/weights/best.pt",
+  "raw_weights_sha256": "5069141a2be926fe8aacb7ff4b394ba87332b6860518341b8864d9eb658f7739",
+  "clean_weights": "/home/a100/mystudy/pollen_insight_a100_final/runs/train/challenge-p3-only-fad-fold0-seed3407-a100-final/weights/best-clean.pt",
+  "clean_weights_sha256": "b3b7b5cf5af851fbd233350f9d2985cb033c2537a55c1d4cf710065daa1fb995",
+  "runtime_snapshot": {
+    "hostname": "localhost.localdomain",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-51731bd7-dfd7-263d-e4f4-1e2aed04d17a, 575.57.08",
+    "python": "3.11.13 (main, Jun  5 2025, 13:12:00) [GCC 11.2.0]"
+  },
+  "completed_at": "2026-07-23T12:14:18.518010+08:00"
+}

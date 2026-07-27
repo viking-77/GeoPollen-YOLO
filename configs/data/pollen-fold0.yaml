@@ -1,4 +1,7 @@
-path: /home/a100/mystudy/enyolov13
+# Ultralytics resolves relative dataset roots against its datasets directory.
+# The release scripts set that directory to <repository>/datasets, so ".."
+# resolves to the repository root without embedding a machine-specific path.
+path: ..
 train: splits/fold_0/train.txt
 val: splits/fold_0/val.txt
 names:

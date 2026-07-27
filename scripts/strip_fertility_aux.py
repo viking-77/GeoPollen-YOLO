@@ -14,7 +14,11 @@ PROJECT = Path(__file__).resolve().parents[1]
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--weights", type=Path, required=True)
-    parser.add_argument("--clean-model", type=Path, default=Path("configs/models/yolov13n-p3p4-hier.yaml"))
+    parser.add_argument(
+        "--clean-model",
+        type=Path,
+        default=Path("configs/models/yolov13n-p3-only-hier.yaml"),
+    )
     parser.add_argument("--output", type=Path, required=True)
     return parser.parse_args()
 

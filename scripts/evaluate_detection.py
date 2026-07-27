@@ -36,6 +36,12 @@ def scalar(value: Any) -> float:
     return float(np.asarray(value).item())
 
 
+def class_metric(values: Any, class_id: int) -> float:
+    """Return zero when a validation run has no predictions for any class."""
+    array = np.asarray(values)
+    return float(array[class_id]) if class_id < array.size else 0.0
+
+
 def main() -> None:
     args = parse_args()
     os.environ.setdefault("YOLO_CONFIG_DIR", str(PROJECT_ROOT / ".config" / "ultralytics"))
@@ -69,10 +75,10 @@ def main() -> None:
     for class_id in range(len(names)):
         per_class[str(names[class_id])] = {
             "class_id": class_id,
-            "precision": scalar(metrics.box.p[class_id]),
-            "recall": scalar(metrics.box.r[class_id]),
-            "map50": scalar(metrics.box.ap50[class_id]),
-            "map50_95": scalar(metrics.box.maps[class_id]),
+            "precision": class_metric(metrics.box.p, class_id),
+            "recall": class_metric(metrics.box.r, class_id),
+            "map50": class_metric(metrics.box.ap50, class_id),
+            "map50_95": class_metric(metrics.box.maps, class_id),
         }
 
     layers = len(list(model.model.modules()))

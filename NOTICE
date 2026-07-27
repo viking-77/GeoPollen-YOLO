@@ -1,0 +1,8 @@
+GeoPollen-YOLO includes and modifies the YOLOv13/Ultralytics codebase distributed under the
+GNU Affero General Public License version 3.
+
+The upstream license text is retained at LICENSE and yolov13-main/LICENSE. Upstream project
+metadata and attribution remain in yolov13-main/pyproject.toml and yolov13-main/README.md.
+
+The GeoPollen-YOLO experiment configurations, evaluation utilities and pollen-specific extensions
+are distributed under the same AGPL-3.0 terms.
