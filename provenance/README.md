@@ -3,6 +3,9 @@
 The published model is `P3-only + FAD`, seed 3407. The reconstruction is intentionally separated
 into the base source, experiment overlay, data identity and frozen artifacts.
 
+The [paired-seed repeatability archive](paired_seed_repeatability/README.md) records the later
+comparison of hierarchy-only training and full FAD. It does not change the released checkpoint.
+
 ## Source identity
 
 - Base Git commit: `b6bacc43f78be784f007d8c30b7ca243f143448a`
