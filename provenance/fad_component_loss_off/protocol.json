@@ -1,0 +1,49 @@
+{
+  "seed": 3407,
+  "loss_weights_order": [
+    "hierarchy",
+    "auxiliary_supervision",
+    "distillation"
+  ],
+  "variants": {
+    "full-fad": [
+      0.5,
+      0.5,
+      0.25
+    ],
+    "no-hierarchy-loss": [
+      0.0,
+      0.5,
+      0.25
+    ],
+    "no-aux-supervision-loss": [
+      0.5,
+      0.0,
+      0.25
+    ],
+    "no-distillation-loss": [
+      0.5,
+      0.5,
+      0.0
+    ]
+  },
+  "distillation_teacher": "Detached current auxiliary-head output; in the no-aux-supervision condition the head is retained but its dedicated supervision is off, so the teacher signal is not held fixed across trainings.",
+  "source_hashes": {
+    "configs/experiments/challenge-p3-only-fad-fold0.yaml": "bff6f2828fee7c01b34ef0b91165fb13c6accf672bf1a7ec7bfd8cea52b456d4",
+    "configs/models/yolov13n-p3-only-fad.yaml": "c7a3a86c2f992c4ee735be50b5c5697631f0d4692dfb0a00f92806f1733d8fea",
+    "yolov13-main/ultralytics/utils/loss.py": "5bff2339ef37d3afd97157e78e3cd14b34a9c091d9c7961720162aa181300f40",
+    "scripts/train.py": "11f332b7d4d5c118f24538bf91ddea412a09eb3f19cd7434e9640e4368b9b955",
+    "scripts/evaluate_application.py": "3111bfa1f50f21cffdab2b845a67cfb468e6bfda1a88cdc4c0b3160567f66a63"
+  },
+  "hardware": "NVIDIA A100 80 GB PCIe",
+  "python_version": "3.11.13",
+  "torch_version": "2.2.2+cu121",
+  "ultralytics_version": "8.3.63 (project fork)",
+  "train_images": 80,
+  "validation_images": 20,
+  "epochs": 300,
+  "input_pixels": [
+    960,
+    960
+  ]
+}

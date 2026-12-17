@@ -1,0 +1,15 @@
+{"time": "2026-12-17T02:55:18+00:00", "stage": "preparing", "seed": 3407}
+{"time": "2026-12-17T02:55:34+00:00", "stage": "preflight_complete", "initial_parameter_hash": "9c28e8f2db22868e6afca185990e05c37b22422369b6233c9844823cafe604c3"}
+{"time": "2026-12-17T02:55:34+00:00", "stage": "training", "variant": "full-fad"}
+{"time": "2026-12-17T03:27:07+00:00", "stage": "evaluating", "variant": "full-fad"}
+{"time": "2026-12-17T03:27:22+00:00", "stage": "evaluated", "variant": "full-fad", "epochs": 300, "checkpoint_sha256": "419076697c3ce48636a4b1b915a2e52ec493523d88972cc36d135611817d94ce", "fertility_mae_pp": 2.167669769950161, "count_mae": 5.65, "binary_macro_f1": 0.9327124785288152, "threshold": 0.43}
+{"time": "2026-12-17T03:27:22+00:00", "stage": "training", "variant": "no-hierarchy-loss"}
+{"time": "2026-12-17T03:51:11+00:00", "stage": "evaluating", "variant": "no-hierarchy-loss"}
+{"time": "2026-12-17T03:51:25+00:00", "stage": "evaluated", "variant": "no-hierarchy-loss", "epochs": 300, "checkpoint_sha256": "8c390a91605953561b09994e8f408aed9d364b0811ef4e5a45fb81a5efe98582", "fertility_mae_pp": 2.258648059664652, "count_mae": 6.4, "binary_macro_f1": 0.928205624220117, "threshold": 0.43}
+{"time": "2026-12-17T03:51:25+00:00", "stage": "training", "variant": "no-aux-supervision-loss"}
+{"time": "2026-12-17T04:07:35+00:00", "stage": "evaluating", "variant": "no-aux-supervision-loss"}
+{"time": "2026-12-17T04:07:48+00:00", "stage": "evaluated", "variant": "no-aux-supervision-loss", "epochs": 300, "checkpoint_sha256": "4d6b1b3ccde99eecd599b149d4be4e2b6c9e8cc66f7b06bf871035d3280af727", "fertility_mae_pp": 2.417520465743728, "count_mae": 6.55, "binary_macro_f1": 0.9300328052947969, "threshold": 0.4}
+{"time": "2026-12-17T04:07:48+00:00", "stage": "training", "variant": "no-distillation-loss"}
+{"time": "2026-12-17T04:23:48+00:00", "stage": "evaluating", "variant": "no-distillation-loss"}
+{"time": "2026-12-17T04:23:57+00:00", "stage": "evaluated", "variant": "no-distillation-loss", "epochs": 300, "checkpoint_sha256": "05936fdc344aa2e005b29ad423374b6e635d8e4bf148e7f9231b2083edc2ed96", "fertility_mae_pp": 2.534299835723168, "count_mae": 5.5, "binary_macro_f1": 0.9296789258723737, "threshold": 0.46}
+{"time": "2026-12-17T04:23:57+00:00", "stage": "complete"}
