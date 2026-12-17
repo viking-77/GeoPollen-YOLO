@@ -2,7 +2,7 @@
 
 This archive records four matched development-set experiments that disable one
 fertility-aware auxiliary distillation (FAD) loss at a time. It does not replace
-the deployment checkpoint or the [separate ten-seed repeatability analysis](https://github.com/viking-77/GeoPollen-YOLO/tree/codex/ten-seed-reproducibility/provenance/paired_seed_repeatability).
+the deployment checkpoint or the [separate ten-seed repeatability analysis](../paired_seed_repeatability).
 
 | Configuration | Hierarchy weight | Auxiliary binary weight | Distillation weight | Fertility-rate MAE (pp) | Count MAE (grains/image) | Binary macro-F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -61,3 +61,10 @@ Run `python verify_metrics.py` from any directory to check the two MAEs against
 the per-image rows, the binary macro-F1 against the aggregated TP/FP/FN counts,
 and the selected confidence against the threshold sweep. The verification script
 uses the Python standard library only.
+
+## Training and evaluation code
+
+See the [shared revision reproduction guide](../revision_reproduction), which
+includes a runnable wrapper for the published configurations, dataset staging,
+and the original training/evaluation implementation. The archived results can
+be checked without retraining.

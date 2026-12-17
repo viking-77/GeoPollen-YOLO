@@ -1,0 +1,69 @@
+{
+  "threshold": 0.47,
+  "image_count": 20,
+  "count_metrics": {
+    "fertile": {
+      "mae": 4.1,
+      "rmse": 6.752777206453653,
+      "bias": 0.4,
+      "normalized_mae_percent": 5.4485049833887045,
+      "r2": 0.9902599223036566,
+      "pearson_r": 0.9964851976127811
+    },
+    "sterile": {
+      "mae": 7.3,
+      "rmse": 11.903780911962384,
+      "bias": 5.1,
+      "normalized_mae_percent": 7.891891891891892,
+      "r2": 0.9727214099392633,
+      "pearson_r": 0.9908534536624717
+    },
+    "total": {
+      "mae": 6.0,
+      "rmse": 7.64198926981712,
+      "bias": 5.5,
+      "normalized_mae_percent": 3.5767511177347244,
+      "r2": 0.9898167139285644,
+      "pearson_r": 0.997551361769495
+    }
+  },
+  "fertility_rate_percentage_point_metrics": {
+    "mae": 2.2649584083010117,
+    "rmse": 3.590257952775117,
+    "bias": -0.8005118423971233,
+    "normalized_mae_percent": 5.3814012237914515,
+    "r2": 0.9896846516903973,
+    "pearson_r": 0.9956914112386004
+  },
+  "binary_detection_at_iou": {
+    "per_class": {
+      "fertile": {
+        "tp": 1418,
+        "fp": 95,
+        "fn": 87,
+        "precision": 0.9372108393919365,
+        "recall": 0.9421926910299003,
+        "f1": 0.9396951623591783
+      },
+      "sterile": {
+        "tp": 1744,
+        "fp": 208,
+        "fn": 106,
+        "precision": 0.8934426229508197,
+        "recall": 0.9427027027027027,
+        "f1": 0.9174118884797475
+      }
+    },
+    "micro_precision": 0.9125541125541126,
+    "micro_recall": 0.9424739195230999,
+    "micro_f1": 0.9272727272727274,
+    "macro_f1": 0.9285535254194629
+  },
+  "threshold_selection_objective": 8.935156845941309,
+  "split": "val",
+  "imgsz": 960,
+  "nms_iou": 0.7,
+  "agnostic_nms": true,
+  "match_iou": 0.5,
+  "max_det": 1000
+}
